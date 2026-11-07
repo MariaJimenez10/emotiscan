@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="es">
 
@@ -6,196 +7,176 @@
     <meta charset="UTF-8">
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0">
+
     <title>Historial - EmotiScan</title>
+
     <style>
+
         * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
         }
 
-
         body {
-
             font-family: Arial, sans-serif;
-
             background: #f5f3ff;
-
             color: #333;
-
             min-height: 100vh;
-
         }
-
 
         .contenedor {
-
             width: 90%;
-
             max-width: 1100px;
-
             margin: 0 auto;
-
             padding: 30px 0;
-
         }
-
 
         .encabezado {
-
             display: flex;
-
             justify-content: space-between;
-
             align-items: center;
-
             margin-bottom: 30px;
-
+            gap: 15px;
+            flex-wrap: wrap;
         }
-
 
         .encabezado h1 {
-
             color: #6c4ab6;
-
             font-size: 32px;
-
         }
-
 
         .btn-volver {
-
             text-decoration: none;
-
             background: #6c4ab6;
-
             color: white;
-
             padding: 10px 18px;
-
             border-radius: 10px;
-
             transition: 0.3s;
-
         }
-
 
         .btn-volver:hover {
-
             background: #57399c;
-
         }
 
+        .botones-acciones {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn-limpiar {
+            border: none;
+            background: #fff0f0;
+            color: #d94b62;
+            padding: 10px 18px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .btn-limpiar:hover {
+            background: #ffdce2;
+        }
 
         .tarjeta {
-
             background: white;
-
             border-radius: 18px;
-
             padding: 25px;
-
-            box-shadow:
-                0 5px 20px rgba(0, 0, 0, 0.08);
-
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
         }
-
 
         .tarjeta h2 {
-
             color: #6c4ab6;
-
-            margin-bottom: 20px;
-
+            margin-bottom: 12px;
         }
 
+        .descripcion {
+            color: #777;
+            margin-bottom: 22px;
+            font-size: 14px;
+        }
 
         .tabla-contenedor {
-
             overflow-x: auto;
-
         }
-
 
         table {
-
             width: 100%;
-
             border-collapse: collapse;
-
         }
-
 
         th,
         td {
-
             padding: 15px;
-
             text-align: left;
-
             border-bottom: 1px solid #eee;
-
         }
-
 
         th {
-
             background: #eee8ff;
-
             color: #5b3ca4;
-
         }
-
 
         tr:hover {
-
             background: #faf9ff;
-
         }
-
 
         .emocion {
-
             font-weight: bold;
-
         }
-
 
         .confianza {
-
             font-weight: bold;
-
         }
 
+        .fecha {
+            color: #555;
+            min-width: 210px;
+        }
+
+        .hora {
+            color: #6c4ab6;
+            font-weight: bold;
+            white-space: nowrap;
+        }
 
         .sin-registros {
-
             text-align: center;
-
             padding: 40px 20px;
-
             color: #777;
-
         }
-
 
         @media (max-width: 600px) {
 
             .encabezado {
-
                 flex-direction: column;
-
-                gap: 15px;
-
                 align-items: flex-start;
-
             }
 
-
             .encabezado h1 {
-
                 font-size: 26px;
+            }
 
+            .botones-acciones {
+                width: 100%;
+            }
+
+            .btn-volver,
+            .btn-limpiar {
+                text-align: center;
+            }
+
+            .tarjeta {
+                padding: 16px;
+            }
+
+            th,
+            td {
+                padding: 11px;
+                font-size: 13px;
             }
 
         }
@@ -204,12 +185,9 @@
 
 </head>
 
-
 <body>
 
-
 <div class="contenedor">
-
 
     <!-- =====================================================
          ENCABEZADO
@@ -221,17 +199,27 @@
             💜 Historial de emociones
         </h1>
 
+        <div class="botones-acciones">
 
-        <a href="{{ url_for('inicio') }}"
-           class="btn-volver">
+            <button
+                type="button"
+                class="btn-limpiar"
+                onclick="limpiarHistorial()">
 
-            ← Volver
+                🗑️ Limpiar historial
 
-        </a>
+            </button>
+
+            <a href="{{ url_for('inicio') }}"
+               class="btn-volver">
+
+                ← Volver
+
+            </a>
+
+        </div>
 
     </div>
-
-
 
     <!-- =====================================================
          TARJETA
@@ -239,88 +227,68 @@
 
     <div class="tarjeta">
 
-
         <h2>
-
             Historial de {{ nombre }}
-
         </h2>
 
-
+        <p class="descripcion">
+            Aquí puedes consultar las emociones detectadas,
+            junto con la fecha y hora de cada análisis.
+        </p>
 
         <div class="tabla-contenedor">
 
-
             <table>
-
 
                 <thead>
 
                     <tr>
 
-                        <th>
-                            Fecha
-                        </th>
+                        <th>Fecha</th>
 
-                        <th>
-                            Emoción
-                        </th>
+                        <th>Hora</th>
 
-                        <th>
-                            Confianza
-                        </th>
+                        <th>Emoción</th>
+
+                        <th>Confianza</th>
 
                     </tr>
 
                 </thead>
 
-
-
                 <tbody>
-
 
                     {% if registros %}
 
-
                         {% for registro in registros %}
-
 
                         <tr>
 
-
-                            <td>
-
+                            <td class="fecha">
                                 {{ registro["fecha"] }}
-
                             </td>
 
+                            <td class="hora">
+                                {{ registro["hora"] }}
+                            </td>
 
                             <td class="emocion">
-
                                 {{ registro["emocion"] }}
-
                             </td>
-
 
                             <td class="confianza">
-
-                                {{ "%.2f"|format(registro["confianza"]) }}%
-
+                                {{ "%.2f"|format(registro["confianza"] or 0) }}%
                             </td>
-
 
                         </tr>
 
-
                         {% endfor %}
-
 
                     {% else %}
 
-
                         <tr>
 
-                            <td colspan="3"
+                            <td colspan="4"
                                 class="sin-registros">
 
                                 💜 Aún no tienes registros
@@ -330,24 +298,79 @@
 
                         </tr>
 
-
                     {% endif %}
-
 
                 </tbody>
 
-
             </table>
-
 
         </div>
 
-
     </div>
-
 
 </div>
 
+<!-- =====================================================
+     FUNCIÓN PARA LIMPIAR EL HISTORIAL
+     ===================================================== -->
+
+<script>
+
+async function limpiarHistorial() {
+
+    const confirmar = confirm(
+        "¿Estás segura de que deseas eliminar todo tu historial de emociones? Esta acción no se puede deshacer."
+    );
+
+    if (!confirmar) {
+        return;
+    }
+
+    try {
+
+        const respuesta = await fetch(
+            "/historial/limpiar",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                }
+            }
+        );
+
+        const resultado = await respuesta.json();
+
+        if (respuesta.ok && resultado.success) {
+
+            alert("💜 " + resultado.mensaje);
+
+            window.location.reload();
+
+        } else {
+
+            alert(
+                "No se pudo limpiar el historial: " +
+                (resultado.error || "Error desconocido")
+            );
+
+        }
+
+    } catch (error) {
+
+        console.error(
+            "Error limpiando historial:",
+            error
+        );
+
+        alert(
+            "Ocurrió un error al intentar limpiar el historial."
+        );
+
+    }
+
+}
+
+</script>
 
 </body>
 

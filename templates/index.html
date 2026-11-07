@@ -6,170 +6,555 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>EmotiScan - Analisis de emociones</title>
     <link rel="icon" href="/static/favicon.ico">
+<style>    
+* {
+    box-sizing: border-box;
+}
 
-    <style>
-        * { box-sizing: border-box; }
+:root {
+    --morado: #7665e9;
+    --morado-oscuro: #6254d8;
+    --azul: #5685e5;
+    --texto: #27345b;
+    --texto-secundario: #8991a9;
+    --fondo: #f5f6ff;
+    --blanco: #ffffff;
+    --borde: #e8eaf4;
+    --rojo: #e85d75;
+    --verde: #20a875;
+}
 
-        body {
-            margin: 0;
-            padding: 20px;
-            background: #1a1a2e;
-            color: white;
-            font-family: Arial, sans-serif;
-            text-align: center;
-        }
+body {
+    margin: 0;
+    min-height: 100vh;
+    padding: 35px 18px;
+    background:
+        radial-gradient(circle at 8% 8%, #e9e5ff 0%, transparent 32%),
+        radial-gradient(circle at 95% 90%, #dceaff 0%, transparent 32%),
+        linear-gradient(135deg, #f8f7ff, #eef3ff);
+    color: var(--texto);
+    font-family: 'Nunito', 'Segoe UI', Arial, sans-serif;
+    text-align: center;
+}
 
-        .container {
-            max-width: 800px;
-            margin: auto;
-            padding: 22px;
-            background: #16213e;
-            border-radius: 15px;
-            box-shadow: 0 10px 30px #0004;
-        }
+/* CONTENEDOR PRINCIPAL */
 
-        h1 { margin-bottom: 5px; }
-        h2 { color: #a8d8ea; margin-top: 5px; }
+.container {
+    position: relative;
+    width: 100%;
+    max-width: 1000px;
+    margin: auto;
+    padding: 35px;
+    overflow: hidden;
+    background: var(--blanco);
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    border-radius: 28px;
+    box-shadow: 0 22px 65px rgba(57, 65, 125, 0.13);
+}
 
-        video {
-            display: block;
-            width: 100%;
-            max-width: 640px;
-            min-height: 200px;
-            margin: 15px auto;
-            border: 2px solid #0f3460;
-            border-radius: 10px;
-            background: #000;
-            object-fit: cover;
-        }
+/* ENCABEZADO */
 
-        button {
-            margin: 6px;
-            padding: 12px 18px;
-            border: none;
-            border-radius: 9px;
-            background: #e94560;
-            color: white;
-            font-size: 15px;
-            cursor: pointer;
-        }
+h1 {
+    margin: 0 0 8px;
+    color: var(--texto);
+    font-size: 38px;
+    font-weight: 900;
+    letter-spacing: -1px;
+}
 
-        button:hover { background: #c73652; }
-        button:disabled { opacity: .5; cursor: not-allowed; }
+h1::before {
+    content: "🧠 ";
+}
 
-        #status {
-            padding: 12px;
-            margin: 12px 0;
-            border-radius: 6px;
-            background: #1a1a2e;
-        }
+h2 {
+    display: inline-block;
+    margin: 0 0 25px;
+    padding: 8px 17px;
+    border-radius: 30px;
+    background: #f0edff;
+    color: var(--morado);
+    font-size: 15px;
+    font-weight: 800;
+}
 
-        .success { color: #51cf66; }
-        .error { color: #ff8787; }
+/* ESTADO DE LA CÁMARA */
 
-        #result {
-            min-height: 130px;
-            margin-top: 20px;
-            padding: 20px;
-            border-radius: 10px;
-            background: #0f3460;
-        }
+#status {
+    max-width: 650px;
+    margin: 15px auto;
+    padding: 13px 18px;
+    border: 1px solid #e5e5f5;
+    border-radius: 12px;
+    background: #f5f4ff;
+    color: #7162dc;
+    font-size: 14px;
+    font-weight: 800;
+    line-height: 1.5;
+}
 
-        #loading { display: none; color: #ffd700; }
+#status.success {
+    border-color: #c9f0dc;
+    background: #edfff5;
+    color: #25885a;
+}
 
-        .emotion-card {
-            padding: 20px;
-            margin-bottom: 20px;
-            border: 2px solid #ffd700;
-            border-radius: 14px;
-            background: #ffd70012;
-        }
+#status.error {
+    border-color: #ffd4d4;
+    background: #fff1f1;
+    color: #d84d5b;
+}
 
-        .emoji {
-            display: block;
-            font-size: 65px;
-        }
+/* CÁMARA */
 
-        .emotion-name {
-            margin: 10px 0;
-            font-size: 42px;
-            font-weight: bold;
-            overflow-wrap: anywhere;
-        }
+video {
+    display: block;
+    width: 100%;
+    max-width: 680px;
+    min-height: 250px;
+    max-height: 480px;
+    margin: 22px auto;
+    border: 5px solid white;
+    border-radius: 22px;
+    background: #15182a;
+    object-fit: cover;
+    box-shadow:
+        0 0 0 1px #e5e7f4,
+        0 15px 35px rgba(44, 54, 100, 0.15);
+}
 
-        .confidence { font-size: 18px; }
-        .confidence strong { color: #ffd700; font-size: 27px; }
+/* BOTONES */
 
-        .advice {
-            margin-top: 15px;
-            padding: 18px;
-            border-left: 5px solid #ffd700;
-            border-radius: 10px;
-            background: #16213e;
-            color: #a8d8ea;
-            line-height: 1.6;
-            font-size: 17px;
-        }
+button {
+    min-width: 145px;
+    margin: 7px 5px;
+    padding: 13px 19px;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(110deg, var(--morado), var(--azul));
+    color: white;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 7px 16px rgba(108, 103, 225, 0.19);
+    transition: transform 0.25s, box-shadow 0.25s, opacity 0.25s;
+}
 
-        .advice h3 { color: #ffd700; margin-top: 0; }
+button:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 11px 23px rgba(108, 103, 225, 0.27);
+}
 
-        #graficaContainer {
-            display: none;
-            margin-top: 20px;
-            padding: 20px;
-            border-radius: 12px;
-            background: #0f3460;
-        }
+button:active {
+    transform: scale(0.97);
+}
 
-        #graficaCircular {
-            width: 230px;
-            height: 230px;
-            max-width: 75vw;
-            max-height: 75vw;
-            margin: 20px auto;
-            border-radius: 50%;
-            background: #29334a;
-        }
+button:disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
 
-        .legend {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px;
-        }
+/* BOTONES SEGÚN SU FUNCIÓN */
 
-        .legend-item {
-            display: flex;
-            gap: 8px;
-            align-items: center;
-            padding: 10px;
-            background: #ffffff12;
-            border-radius: 8px;
-        }
+#startBtn {
+    background: linear-gradient(110deg, #7866e9, #5685e5);
+}
 
-        .legend-item strong { margin-left: auto; }
+#captureBtn {
+    background: linear-gradient(110deg, #20a875, #36bd91);
+}
 
-        .dot {
-            width: 14px;
-            height: 14px;
-            flex-shrink: 0;
-            border-radius: 50%;
-        }
+#autoBtn {
+    background: linear-gradient(110deg, #e9a23b, #ed795c);
+}
 
-        .anger { background: #e74c3c; }
-        .happy { background: #f1c40f; }
-        .neutral { background: #95a5a6; }
-        .sad { background: #3498db; }
+#stopBtn {
+    background: linear-gradient(110deg, #e85d75, #d94363);
+}
 
-        a { color: #a8d8ea; }
+#graficaBtn {
+    background: linear-gradient(110deg, #6879cf, #7c69db);
+}
 
-        @media (max-width: 600px) {
-            body { padding: 10px; }
-            .container { padding: 12px; }
-            button { width: 95%; }
-            .emotion-name { font-size: 32px; }
-            .legend { grid-template-columns: 1fr; }
-        }
-    </style>
+/* RESULTADO DEL RECONOCIMIENTO */
+
+#result {
+    min-height: 145px;
+    margin-top: 28px;
+    padding: 25px;
+    border: 1px solid #e9e8fa;
+    border-radius: 20px;
+    background: linear-gradient(145deg, #fafaff, #f3f5ff);
+    color: var(--texto);
+    box-shadow: 0 8px 22px rgba(57, 65, 125, 0.06);
+}
+
+#loading {
+    display: none;
+    margin-bottom: 15px;
+    color: var(--morado);
+    font-size: 15px;
+    font-weight: 900;
+}
+
+/* TARJETA DE EMOCIÓN */
+
+.emotion-card {
+    max-width: 470px;
+    margin: 5px auto 18px;
+    padding: 25px;
+    border: 2px solid #e5defe;
+    border-radius: 22px;
+    background: linear-gradient(145deg, #ffffff, #f6f3ff);
+    box-shadow: 0 10px 25px rgba(112, 96, 210, 0.10);
+}
+
+.emoji {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 72px;
+    animation: aparecer 0.45s ease;
+}
+
+.emotion-name {
+    margin: 10px 0;
+    color: var(--morado);
+    font-size: 40px;
+    font-weight: 900;
+    overflow-wrap: anywhere;
+}
+
+.confidence {
+    margin-top: 12px;
+    color: #7e87a2;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.confidence strong {
+    color: var(--morado);
+    font-size: 28px;
+    font-weight: 900;
+}
+
+#emotionDisplay > p {
+    color: #6f7893;
+    font-size: 15px;
+    font-weight: 800;
+}
+
+/* CONSEJOS */
+
+.advice {
+    max-width: 600px;
+    margin: 18px auto 0;
+    padding: 20px;
+    border-left: 5px solid #8876ee;
+    border-radius: 14px;
+    background: #f2efff;
+    color: #5e6685;
+    font-size: 15px;
+    line-height: 1.8;
+    text-align: left;
+}
+
+.advice h3 {
+    margin: 0 0 8px;
+    color: var(--morado);
+    font-size: 17px;
+    font-weight: 900;
+}
+
+/* GRÁFICA */
+
+#graficaContainer {
+    display: none;
+    margin-top: 25px;
+    padding: 28px;
+    border: 1px solid #e8e8f6;
+    border-radius: 22px;
+    background: linear-gradient(145deg, #ffffff, #f7f7ff);
+    box-shadow: 0 10px 25px rgba(57, 65, 125, 0.07);
+}
+
+#graficaContainer h3 {
+    margin: 0;
+    color: var(--texto);
+    font-size: 22px;
+    font-weight: 900;
+}
+
+#graficaCircular {
+    position: relative;
+    width: 230px;
+    height: 230px;
+    max-width: 75vw;
+    max-height: 75vw;
+    margin: 25px auto;
+    border: 8px solid white;
+    border-radius: 50%;
+    background: #e9eaf3;
+    box-shadow: 0 8px 25px rgba(40, 50, 90, 0.13);
+}
+
+/* LEYENDA DE LA GRÁFICA */
+
+.legend {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    max-width: 600px;
+    margin: 20px auto 0;
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    padding: 14px;
+    border: 1px solid #e9eaf3;
+    border-radius: 12px;
+    background: white;
+    color: #68718d;
+    font-size: 13px;
+    font-weight: 800;
+    text-align: left;
+}
+
+.legend-item strong {
+    margin-left: auto;
+    color: var(--texto);
+    font-size: 15px;
+    white-space: nowrap;
+}
+
+.dot {
+    width: 15px;
+    height: 15px;
+    flex-shrink: 0;
+    border-radius: 50%;
+}
+
+.anger {
+    background: #e74c3c;
+}
+
+.happy {
+    background: #f1c40f;
+}
+
+.neutral {
+    background: #95a5a6;
+}
+
+.sad {
+    background: #3498db;
+}
+
+/* ESTADÍSTICAS DE SESIÓN */
+
+#estadisticasSesion {
+    display: none;
+    margin-top: 28px !important;
+    padding: 28px !important;
+    border: 1px solid #e5e8f5;
+    border-radius: 22px !important;
+    background: linear-gradient(145deg, #ffffff, #f5f6ff) !important;
+    color: var(--texto) !important;
+    text-align: left !important;
+    box-shadow: 0 10px 25px rgba(57, 65, 125, 0.07);
+}
+
+#estadisticasSesion h3 {
+    margin: 0 0 22px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #e8eaf4;
+    color: var(--morado);
+    font-size: 22px;
+    font-weight: 900;
+}
+
+#estadisticasSesion h4 {
+    margin-top: 25px;
+    margin-bottom: 13px;
+    color: #52618b;
+    font-size: 16px;
+    font-weight: 900;
+}
+
+#estadisticasSesion p {
+    margin: 10px 0;
+    padding: 12px 15px;
+    border: 1px solid #eceefa;
+    border-radius: 10px;
+    background: white;
+    color: #68718d;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+#estadisticasSesion p strong {
+    color: var(--morado);
+    font-weight: 900;
+}
+
+#sesionDistribucion,
+#sesionPorMinuto {
+    padding: 5px 0;
+    color: #68718d;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+/* ENLACES */
+
+a {
+    color: var(--morado);
+    font-weight: 800;
+    text-decoration: none;
+    transition: color 0.2s;
+}
+
+a:hover {
+    color: var(--azul);
+    text-decoration: underline;
+}
+
+.container > a {
+    display: inline-block !important;
+    margin-top: 25px !important;
+    padding: 12px 22px;
+    border-radius: 12px;
+    background: #f0edff;
+    color: var(--morado);
+    font-size: 14px;
+    font-weight: 900;
+    text-decoration: none;
+}
+
+.container > a:hover {
+    background: #e6e1ff;
+    text-decoration: none;
+}
+
+/* ANIMACIONES */
+
+@keyframes aparecer {
+    from {
+        opacity: 0;
+        transform: scale(0.8);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+/* TABLETS */
+
+@media (max-width: 760px) {
+    body {
+        padding: 18px 12px;
+    }
+
+    .container {
+        padding: 25px 18px;
+        border-radius: 22px;
+    }
+
+    h1 {
+        font-size: 32px;
+    }
+
+    video {
+        min-height: 210px;
+        max-height: 380px;
+    }
+
+    button {
+        min-width: 135px;
+        padding: 12px 14px;
+        font-size: 13px;
+    }
+
+    #estadisticasSesion {
+        padding: 20px !important;
+    }
+}
+
+/* CELULARES */
+
+@media (max-width: 480px) {
+    body {
+        padding: 10px;
+    }
+
+    .container {
+        padding: 22px 13px;
+        border-radius: 19px;
+    }
+
+    h1 {
+        font-size: 28px;
+    }
+
+    h2 {
+        font-size: 13px;
+    }
+
+    video {
+        min-height: 190px;
+        max-height: 300px;
+        border-radius: 15px;
+    }
+
+    button {
+        display: block;
+        width: 100%;
+        margin: 9px 0;
+    }
+
+    .emotion-name {
+        font-size: 32px;
+    }
+
+    .emoji {
+        font-size: 60px;
+    }
+
+    .confidence strong {
+        font-size: 23px;
+    }
+
+    #result {
+        padding: 16px;
+    }
+
+    #graficaContainer {
+        padding: 20px 12px;
+    }
+
+    .legend {
+        grid-template-columns: 1fr;
+    }
+
+    .legend-item {
+        font-size: 13px;
+    }
+
+    #estadisticasSesion {
+        padding: 16px !important;
+    }
+
+    #estadisticasSesion h3 {
+        font-size: 19px;
+    }
+}
+</style>
 </head>
 
 <body>

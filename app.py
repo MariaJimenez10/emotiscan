@@ -15,7 +15,7 @@ from werkzeug.security import (
 )
 
 from datetime import datetime
-
+from zoneinfo import ZoneInfo
 from flask_cors import CORS
 
 import os
@@ -161,6 +161,14 @@ def get_db_connection():
 
     return conn
 
+# ==========================================================
+# FECHA Y HORA LOCAL DE COLOMBIA
+# ==========================================================
+
+def fecha_hora_colombia():
+    return datetime.now(
+        ZoneInfo("America/Bogota")
+    ).strftime("%Y-%m-%d %H:%M:%S")
 
 # ==========================================================
 # INICIALIZAR BASE DE DATOS
@@ -1678,45 +1686,52 @@ def analizar():
 
             conn = get_db_connection()
 
-            cursor = conn.cursor()
+            try:
+                fecha_actual = fecha_hora_colombia()
 
-            cursor.execute(
-                """
-                INSERT INTO emociones
-                (
-                    usuario_id,
-                    usuario,
-                    emocion,
-                    confianza,
-                    todas_emociones,
-                    mensaje,
-                    sesion_id
+                conn.execute(
+                    """
+                    INSERT INTO emociones
+                    (
+                        usuario_id,
+                        usuario,
+                        emocion,
+                        confianza,
+                        todas_emociones,
+                        mensaje,
+                        sesion_id,
+                        fecha,
+                        fecha_registro
+                    )
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    (
+                        usuario_id,
+                        usuario,
+                        emocion,
+                        float(confianza),
+                        todas_json,
+                        mensaje,
+                        data.get("sesion_id"),
+                        fecha_actual,
+                        fecha_actual
+                    )
                 )
-                VALUES (?, ?, ?, ?, ?, ?, ?)
-                """,
-                (
-                    usuario_id,
-                    usuario,
-                    emocion,
-                    float(confianza),
-                    todas_json,
-                    mensaje,
-                    data.get("sesion_id")
+
+                conn.commit()
+
+                logger.info(
+                    "Análisis guardado con fecha y hora de Colombia: %s",
+                    fecha_actual
                 )
-            )
 
-            conn.commit()
-
-            conn.close()
-
-            logger.info(
-                "✅ Análisis guardado en BD"
-            )
+            finally:
+                conn.close()
 
         except Exception as e:
 
             logger.exception(
-                f"❌ Error guardando análisis: {e}"
+                f"Error guardando análisis: {e}"
             )
 
         # ==================================================
@@ -1830,6 +1845,56 @@ def calcular_estadisticas_sesion(conn, sesion):
         ORDER BY COALESCE(fecha_registro, fecha), id
     """, (sesion_id,)).fetchall()
 
+    meses = [
+        "enero", "febrero", "marzo", "abril",
+        "mayo", "junio", "julio", "agosto",
+        "septiembre", "octubre", "noviembre", "diciembre"
+    ]
+
+    dias = [
+        "lunes", "martes", "miércoles", "jueves",
+        "viernes", "sábado", "domingo"
+    ]
+
+    detecciones = []
+
+    for fila in filas:
+
+        momento = fila["momento"]
+
+        fecha_legible = "Fecha no disponible"
+        hora_legible = "Hora no disponible"
+
+        if momento:
+            try:
+                fecha_obj = datetime.fromisoformat(str(momento))
+
+                fecha_legible = (
+                    f"{dias[fecha_obj.weekday()]}, "
+                    f"{fecha_obj.day} de "
+                    f"{meses[fecha_obj.month - 1]} de "
+                    f"{fecha_obj.year}"
+                )
+
+                hora_legible = fecha_obj.strftime("%I:%M %p").lower()
+
+                hora_legible = (
+                    hora_legible
+                    .replace("am", "a. m.")
+                    .replace("pm", "p. m.")
+                    .lstrip("0")
+                )
+
+            except (ValueError, TypeError):
+                pass
+
+        detecciones.append({
+            "emocion": fila["emocion"] or "Sin clasificar",
+            "confianza": float(fila["confianza"] or 0),
+            "fecha": fecha_legible,
+            "hora": hora_legible
+        })
+
     total = len(filas)
     conteos = {}
     por_minuto = {}
@@ -1876,8 +1941,6 @@ def calcular_estadisticas_sesion(conn, sesion):
 
     inicio = sesion["fecha_inicio"]
     fin = sesion["fecha_fin"]
-
-    from datetime import datetime
 
     def convertir_fecha(valor):
         if not valor:
@@ -1948,12 +2011,6 @@ def iniciar_sesion_estadistica():
     conn = get_db_connection()
 
     try:
-        cursor = conn.execute("""
-            INSERT INTO sesiones
-                (usuario_id, usuario, fecha_inicio, estado)
-            VALUES (?, ?, CURRENT_TIMESTAMP, 'activa')
-        """, (usuario_id, usuario))
-
         conn.commit()
 
         return jsonify({
@@ -2090,94 +2147,120 @@ def finalizar_sesion_estadistica():
 def historial():
 
     if not usuario_autenticado():
+        return redirect("/login")
 
-        return redirect(
-            "/login"
-        )
+    conn = None
 
     try:
-
         conn = get_db_connection()
 
-        usuario_id = session.get(
-            "usuario_id"
-        )
-
-        usuario = session.get(
-            "user"
-        )
+        usuario_id = session.get("usuario_id")
+        usuario = session.get("user")
 
         if usuario_id:
-
-            registros = conn.execute(
-                """
+            registros_bd = conn.execute("""
                 SELECT
                     id,
                     emocion,
                     confianza,
                     todas_emociones,
                     mensaje,
-                    fecha
+                    COALESCE(fecha_registro, fecha) AS momento
                 FROM emociones
                 WHERE usuario_id = ?
                    OR usuario = ?
-                ORDER BY fecha DESC
-                """,
-                (
-                    usuario_id,
-                    usuario
-                )
-            ).fetchall()
+                ORDER BY momento DESC, id DESC
+            """, (usuario_id, usuario)).fetchall()
 
         else:
-
-            registros = conn.execute(
-                """
+            registros_bd = conn.execute("""
                 SELECT
                     id,
                     emocion,
                     confianza,
                     todas_emociones,
                     mensaje,
-                    fecha
+                    COALESCE(fecha_registro, fecha) AS momento
                 FROM emociones
                 WHERE usuario = ?
-                ORDER BY fecha DESC
-                """,
-                (usuario,)
-            ).fetchall()
+                ORDER BY momento DESC, id DESC
+            """, (usuario,)).fetchall()
 
-        conn.close()
+        meses = [
+            "enero", "febrero", "marzo", "abril",
+            "mayo", "junio", "julio", "agosto",
+            "septiembre", "octubre", "noviembre", "diciembre"
+        ]
+
+        dias = [
+            "lunes", "martes", "miércoles", "jueves",
+            "viernes", "sábado", "domingo"
+        ]
+
+        registros = []
+
+        for fila in registros_bd:
+
+            momento = fila["momento"]
+
+            fecha_legible = "Fecha no disponible"
+            hora_legible = "Hora no disponible"
+
+            if momento:
+                try:
+                    fecha_obj = datetime.fromisoformat(str(momento))
+
+                    fecha_legible = (
+                        f"{dias[fecha_obj.weekday()]}, "
+                        f"{fecha_obj.day} de "
+                        f"{meses[fecha_obj.month - 1]} de "
+                        f"{fecha_obj.year}"
+                    )
+
+                    hora_legible = fecha_obj.strftime(
+                        "%I:%M %p"
+                    ).lower()
+
+                    hora_legible = (
+                        hora_legible
+                        .replace("am", "a. m.")
+                        .replace("pm", "p. m.")
+                        .lstrip("0")
+                    )
+
+                except (ValueError, TypeError):
+                    pass
+
+            registros.append({
+                "id": fila["id"],
+                "emocion": fila["emocion"],
+                "confianza": fila["confianza"],
+                "fecha": fecha_legible,
+                "hora": hora_legible
+            })
 
         nombre = session.get(
             "usuario_nombre",
-            session.get(
-                "user",
-                "Usuario"
-            )
+            session.get("user", "Usuario")
         )
 
         return render_template(
-
             "historial.html",
-
             registros=registros,
-
             nombre=nombre
-
         )
 
     except Exception as e:
 
         logger.exception(
-            f"❌ Error cargando historial: {e}"
+            f"Error cargando historial: {e}"
         )
 
-        return (
-            "Error al cargar el historial",
-            500
-        )
+        return "Error al cargar el historial", 500
 
+    finally:
+        if conn:
+            conn.close()
 
 # ==========================================================
 # DASHBOARD
@@ -2597,6 +2680,71 @@ def historial_tiempo():
             "Error al cargar el historial de an?lisis por tiempo"
         )
         return "Error al cargar el historial de an?lisis por tiempo.", 500
+
+    finally:
+        conn.close()
+
+# ==========================================================
+# LIMPIAR HISTORIAL GENERAL DE EMOCIONES
+# ==========================================================
+
+@app.route("/historial/limpiar", methods=["POST"])
+def limpiar_historial():
+
+    if not usuario_autenticado():
+        return jsonify({
+            "success": False,
+            "error": "Debes iniciar sesión."
+        }), 401
+
+    usuario_id, usuario = obtener_usuario_sesion()
+
+    if not usuario_id and not usuario:
+        return jsonify({
+            "success": False,
+            "error": "No se pudo identificar al usuario."
+        }), 401
+
+    conn = get_db_connection()
+
+    try:
+
+        conn.execute("""
+            DELETE FROM emociones
+            WHERE usuario_id = ?
+               OR usuario = ?
+        """, (usuario_id, usuario))
+
+        conn.execute("""
+            DELETE FROM sesiones
+            WHERE usuario_id = ?
+               OR usuario = ?
+        """, (usuario_id, usuario))
+
+        conn.commit()
+
+        logger.info(
+            "Historial general limpiado para: %s",
+            usuario
+        )
+
+        return jsonify({
+            "success": True,
+            "mensaje": "Tu historial se limpió correctamente."
+        }), 200
+
+    except Exception:
+
+        conn.rollback()
+
+        logger.exception(
+            "Error al limpiar el historial general"
+        )
+
+        return jsonify({
+            "success": False,
+            "error": "No se pudo limpiar el historial."
+        }), 500
 
     finally:
         conn.close()

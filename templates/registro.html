@@ -1,777 +1,726 @@
+
 <!DOCTYPE html>
 <html lang="es">
 
 <head>
-
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0"
-    >
+    <title>EmotiScan - Crear cuenta</title>
+    <link rel="icon" href="/static/favicon.ico">
 
-    <title>EmotiScan - Registrarse</title>
-
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 
     <style>
-
         * {
             box-sizing: border-box;
         }
 
-
         body {
-
             margin: 0;
-
             min-height: 100vh;
-
-            font-family: Arial, sans-serif;
-
-            background:
-                radial-gradient(
-                    circle at top left,
-                    #273469 0%,
-                    #1a1a2e 45%,
-                    #0f0f1f 100%
-                );
-
-            color: white;
-
+            padding: 30px 18px;
             display: flex;
-
-            justify-content: center;
-
             align-items: center;
-
-            padding: 20px;
-
+            justify-content: center;
+            font-family: 'Nunito', Arial, sans-serif;
+            color: #27345b;
+            background:
+                radial-gradient(circle at 10% 10%, #e8e6ff 0%, transparent 35%),
+                radial-gradient(circle at 90% 90%, #dcecff 0%, transparent 35%),
+                linear-gradient(135deg, #f8f7ff, #eef3ff);
         }
-
 
         .contenedor {
-
             width: 100%;
-
-            max-width: 450px;
-
-            background:
-                rgba(22, 33, 62, 0.97);
-
-            padding: 40px;
-
-            border-radius: 25px;
-
-            box-shadow:
-                0 20px 60px
-                rgba(0, 0, 0, 0.45);
-
+            max-width: 1000px;
+            min-height: 650px;
+            display: grid;
+            grid-template-columns: 0.9fr 1.1fr;
+            overflow: hidden;
+            background: white;
+            border-radius: 28px;
+            box-shadow: 0 25px 70px rgba(57, 65, 125, 0.15);
         }
 
+        /* PANEL ILUSTRADO */
 
-        /* ==================================================
-           LOGO
-        ================================================== */
-
-        .logo {
-
-            width: 80px;
-
-            height: 80px;
-
-            margin: 0 auto 15px;
-
-            border-radius: 50%;
-
-            background:
-                linear-gradient(
-                    135deg,
-                    #e94560,
-                    #8e44ad
-                );
-
+        .panel-izquierdo {
+            position: relative;
+            overflow: hidden;
+            padding: 55px 42px;
             display: flex;
-
+            flex-direction: column;
             align-items: center;
-
             justify-content: center;
-
-            font-size: 40px;
-
+            text-align: center;
+            color: white;
+            background: linear-gradient(145deg, #7665e9, #536fe0 60%, #4595df);
         }
 
+        .panel-izquierdo::before,
+        .panel-izquierdo::after {
+            content: "";
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.09);
+        }
 
-        /* ==================================================
-           TITULO
-        ================================================== */
+        .panel-izquierdo::before {
+            width: 280px;
+            height: 280px;
+            top: -100px;
+            left: -100px;
+        }
+
+        .panel-izquierdo::after {
+            width: 350px;
+            height: 350px;
+            bottom: -170px;
+            right: -140px;
+        }
+
+        .marca {
+            position: absolute;
+            top: 30px;
+            left: 35px;
+            z-index: 1;
+            font-size: 22px;
+            font-weight: 900;
+            letter-spacing: 0.5px;
+        }
+
+        .marca span {
+            color: #d8eaff;
+        }
+
+        .ilustracion {
+            position: relative;
+            z-index: 1;
+            width: 175px;
+            height: 175px;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 45px;
+            background: rgba(255, 255, 255, 0.16);
+            box-shadow: 0 15px 35px rgba(30, 40, 110, 0.15);
+            font-size: 90px;
+            transform: rotate(-4deg);
+        }
+
+        .panel-izquierdo h2 {
+            position: relative;
+            z-index: 1;
+            margin: 0 0 15px;
+            font-size: 32px;
+            font-weight: 900;
+            line-height: 1.2;
+        }
+
+        .panel-izquierdo p {
+            position: relative;
+            z-index: 1;
+            max-width: 320px;
+            margin: 0;
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 16px;
+            line-height: 1.8;
+        }
+
+        .beneficios {
+            position: relative;
+            z-index: 1;
+            margin-top: 35px;
+            display: flex;
+            flex-direction: column;
+            gap: 13px;
+            text-align: left;
+        }
+
+        .beneficio {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+            font-weight: 700;
+            color: rgba(255, 255, 255, 0.95);
+        }
+
+        .beneficio span {
+            width: 25px;
+            height: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        /* FORMULARIO */
+
+        .panel-derecho {
+            padding: 45px 55px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .encabezado {
+            margin-bottom: 27px;
+        }
+
+        .etiqueta {
+            display: inline-block;
+            margin-bottom: 10px;
+            padding: 7px 13px;
+            border-radius: 30px;
+            color: #7162dc;
+            background: #f0edff;
+            font-size: 12px;
+            font-weight: 900;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+        }
 
         h1 {
-
-            text-align: center;
-
-            margin: 10px 0;
-
+            margin: 0 0 8px;
+            color: #27345b;
             font-size: 34px;
-
+            font-weight: 900;
         }
 
-
-        .subtitulo {
-
-            text-align: center;
-
-            color: #a8d8ea;
-
-            margin-bottom: 30px;
-
+        .descripcion {
+            margin: 0;
+            color: #8991a9;
+            font-size: 14px;
+            line-height: 1.6;
         }
 
-
-        /* ==================================================
-           CAMPOS
-        ================================================== */
+        .campo {
+            margin-bottom: 17px;
+        }
 
         label {
-
             display: block;
-
             margin-bottom: 8px;
-
-            font-weight: bold;
-
+            color: #354064;
+            font-size: 14px;
+            font-weight: 800;
         }
 
+        .entrada {
+            position: relative;
+        }
 
         input {
-
             width: 100%;
-
-            padding: 14px;
-
-            margin-bottom: 20px;
-
-            border: none;
-
-            border-radius: 10px;
-
-            background: #0f3460;
-
-            color: white;
-
-            font-size: 16px;
-
+            height: 49px;
+            padding: 0 15px;
+            border: 1.5px solid #e6e8f1;
+            border-radius: 12px;
             outline: none;
-
+            background: #fafbff;
+            color: #303b60;
+            font-family: inherit;
+            font-size: 14px;
+            transition: 0.25s;
         }
-
 
         input::placeholder {
-
-            color: #a9b3c6;
-
+            color: #aeb4c5;
         }
-
 
         input:focus {
-
-            outline: 2px solid #e94560;
-
+            border-color: #8172ed;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(129, 114, 237, 0.10);
         }
 
+        .entrada input.con-boton {
+            padding-right: 55px;
+        }
 
-        /* ==================================================
-           BOTÓN
-        ================================================== */
-
-        button {
-
-            width: 100%;
-
-            padding: 15px;
-
+        .mostrar-password {
+            position: absolute;
+            top: 50%;
+            right: 12px;
+            width: auto;
+            padding: 5px;
             border: none;
-
-            border-radius: 10px;
-
-            background:
-                linear-gradient(
-                    135deg,
-                    #e94560,
-                    #c73652
-                );
-
-            color: white;
-
-            font-size: 18px;
-
-            font-weight: bold;
-
+            background: transparent;
+            color: #7b80a0;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 800;
             cursor: pointer;
-
-            transition: 0.3s;
-
+            transform: translateY(-50%);
         }
 
+        .mostrar-password:hover {
+            color: #7565e8;
+        }
 
-        button:hover {
+        /* BOTÓN */
 
+        .btn-registro {
+            width: 100%;
+            min-height: 52px;
+            margin-top: 7px;
+            border: none;
+            border-radius: 13px;
+            background: linear-gradient(110deg, #7866e9, #5685e5);
+            color: white;
+            font-family: inherit;
+            font-size: 16px;
+            font-weight: 900;
+            cursor: pointer;
+            box-shadow: 0 9px 20px rgba(108, 103, 225, 0.23);
+            transition: 0.25s;
+        }
+
+        .btn-registro:hover {
             transform: translateY(-2px);
-
-            box-shadow:
-                0 8px 20px
-                rgba(233, 69, 96, 0.4);
-
+            box-shadow: 0 13px 25px rgba(108, 103, 225, 0.3);
         }
 
-
-        button:disabled {
-
-            opacity: 0.7;
-
+        .btn-registro:disabled {
+            opacity: 0.65;
             cursor: not-allowed;
-
             transform: none;
-
         }
 
-
-        /* ==================================================
-           MENSAJES
-        ================================================== */
+        /* MENSAJES */
 
         .mensaje {
-
-            margin-top: 20px;
-
-            padding: 12px;
-
-            border-radius: 8px;
-
-            text-align: center;
-
             display: none;
-
+            margin-top: 17px;
+            padding: 13px;
+            border-radius: 11px;
+            text-align: center;
+            font-size: 13px;
+            font-weight: 700;
+            line-height: 1.5;
         }
-
 
         .error {
-
-            background:
-                rgba(255, 70, 70, 0.15);
-
-            color: #ff8080;
-
+            display: block;
+            border: 1px solid #ffd4d4;
+            background: #fff1f1;
+            color: #d84d5b;
         }
-
 
         .exito {
-
-            background:
-                rgba(70, 200, 120, 0.15);
-
-            color: #70e0a0;
-
+            display: block;
+            border: 1px solid #c9f0dc;
+            background: #edfff5;
+            color: #25885a;
         }
 
-
-        /* ==================================================
-           ENLACES
-        ================================================== */
+        /* ENLACES */
 
         .links {
-
-            text-align: center;
-
             margin-top: 25px;
-
-            color: #a8a8bb;
-
+            text-align: center;
+            color: #9299ae;
+            font-size: 14px;
         }
-
 
         .links a {
-
-            color: #a8d8ea;
-
+            color: #7162df;
+            font-weight: 900;
             text-decoration: none;
-
-            font-weight: bold;
-
         }
-
 
         .links a:hover {
-
             text-decoration: underline;
-
         }
-
 
         .volver {
-
             display: block;
-
+            margin-top: 17px;
+            color: #9299ae;
+            font-size: 13px;
+            font-weight: 700;
             text-align: center;
-
-            margin-top: 20px;
-
-            color: #888;
-
             text-decoration: none;
-
-            font-size: 14px;
-
         }
-
 
         .volver:hover {
-
-            color: white;
-
+            color: #7162df;
         }
 
+        .nota {
+            margin-top: 22px;
+            color: #adb2c2;
+            font-size: 11px;
+            text-align: center;
+        }
 
-        /* ==================================================
-           RESPONSIVE
-        ================================================== */
+        /* RESPONSIVE */
 
-        @media (max-width: 500px) {
-
+        @media (max-width: 760px) {
             .contenedor {
-
-                padding: 30px 20px;
-
+                max-width: 520px;
+                grid-template-columns: 1fr;
             }
 
+            .panel-izquierdo {
+                min-height: 270px;
+                padding: 65px 25px 30px;
+            }
+
+            .marca {
+                top: 20px;
+                left: 25px;
+            }
+
+            .ilustracion {
+                width: 90px;
+                height: 90px;
+                margin-bottom: 15px;
+                border-radius: 25px;
+                font-size: 48px;
+            }
+
+            .panel-izquierdo h2 {
+                font-size: 25px;
+            }
+
+            .panel-izquierdo p {
+                font-size: 13px;
+            }
+
+            .beneficios {
+                display: none;
+            }
+
+            .panel-derecho {
+                padding: 35px 30px;
+            }
         }
 
+        @media (max-width: 420px) {
+            body {
+                padding: 12px;
+            }
+
+            .contenedor {
+                border-radius: 20px;
+            }
+
+            .panel-derecho {
+                padding: 30px 22px;
+            }
+
+            h1 {
+                font-size: 29px;
+            }
+        }
     </style>
-
 </head>
-
 
 <body>
 
-
-<div class="contenedor">
-
-
-    <!-- ==================================================
-         LOGO
-    ================================================== -->
-
-    <div class="logo">
-
-        🧠
-
-    </div>
-
-
-    <!-- ==================================================
-         TITULO
-    ================================================== -->
-
-    <h1>
-
-        Crear cuenta
-
-    </h1>
-
-
-    <div class="subtitulo">
-
-        Regístrate para comenzar a usar EmotiScan
-
-    </div>
-
-
-    <!-- ==================================================
-         FORMULARIO
-    ================================================== -->
-
-    <form id="formRegistro">
-
-
-        <!-- NOMBRE -->
-
-        <label for="nombre">
-
-            Nombre completo
-
-        </label>
-
-        <input
-            type="text"
-            id="nombre"
-            name="nombre"
-            placeholder="Ingresa tu nombre"
-            required
-        >
-
-
-        <!-- CORREO -->
-
-        <label for="email">
-
-            Correo electrónico
-
-        </label>
-
-        <input
-            type="email"
-            id="email"
-            name="email"
-            placeholder="ejemplo@correo.com"
-            required
-        >
-
-
-        <!-- CONTRASEÑA -->
-
-        <label for="password">
-
-            Contraseña
-
-        </label>
-
-        <input
-            type="password"
-            id="password"
-            name="password"
-            placeholder="Ingresa una contraseña"
-            minlength="4"
-            required
-        >
-
-
-        <!-- CONFIRMAR CONTRASEÑA -->
-
-        <label for="confirmarPassword">
-
-            Confirmar contraseña
-
-        </label>
-
-        <input
-            type="password"
-            id="confirmarPassword"
-            name="confirmarPassword"
-            placeholder="Repite tu contraseña"
-            minlength="4"
-            required
-        >
-
-
-        <!-- BOTÓN -->
-
-        <button
-            type="submit"
-            id="btnRegistro"
-        >
-
-            📝 Crear cuenta
-
-        </button>
-
-
-    </form>
-
-
-    <!-- ==================================================
-         MENSAJE
-    ================================================== -->
-
-    <div
-        id="mensaje"
-        class="mensaje"
-    ></div>
-
-
-    <!-- ==================================================
-         LOGIN
-    ================================================== -->
-
-    <div class="links">
-
-        ¿Ya tienes una cuenta?
-
-        <a href="/login">
-
-            Inicia sesión
-
-        </a>
-
-    </div>
-
-
-    <!-- ==================================================
-         VOLVER
-    ================================================== -->
-
-    <a
-        href="/"
-        class="volver"
-    >
-
-        ← Volver al inicio
-
-    </a>
-
-
-</div>
-
-
-<script>
-
-
-    const formulario =
-        document.getElementById(
-            "formRegistro"
-        );
-
-
-    const mensaje =
-        document.getElementById(
-            "mensaje"
-        );
-
-
-    const boton =
-        document.getElementById(
-            "btnRegistro"
-        );
-
-
-    formulario.addEventListener(
-        "submit",
-        async function(event) {
+    <main class="contenedor">
+
+        <!-- PANEL IZQUIERDO -->
+
+        <section class="panel-izquierdo">
+
+            <div class="marca">
+                Emoti<span>Scan</span> 🧠
+            </div>
+
+            <div class="ilustracion">
+                🧠
+            </div>
+
+            <h2>¡Bienvenido a EmotiScan!</h2>
+
+            <p>
+                Crea tu cuenta y comienza a explorar tus emociones
+                durante tus actividades diarias.
+            </p>
+
+            <div class="beneficios">
+                <div class="beneficio">
+                    <span>✓</span>
+                    Registra tus emociones
+                </div>
+
+                <div class="beneficio">
+                    <span>✓</span>
+                    Consulta tu historial
+                </div>
+
+                <div class="beneficio">
+                    <span>✓</span>
+                    Descubre tus estadísticas
+                </div>
+            </div>
+
+        </section>
+
+        <!-- PANEL DERECHO -->
+
+        <section class="panel-derecho">
+
+            <div class="encabezado">
+                <span class="etiqueta">Únete a EmotiScan</span>
+
+                <h1>Crear cuenta</h1>
+
+                <p class="descripcion">
+                    Completa tus datos para comenzar tu experiencia.
+                </p>
+            </div>
+
+            <form id="formRegistro">
+
+                <div class="campo">
+                    <label for="nombre">Nombre completo</label>
+
+                    <div class="entrada">
+                        <input
+                            type="text"
+                            id="nombre"
+                            name="nombre"
+                            placeholder="Ingresa tu nombre"
+                            autocomplete="name"
+                            required
+                        >
+                    </div>
+                </div>
+
+                <div class="campo">
+                    <label for="email">Correo electrónico</label>
+
+                    <div class="entrada">
+                        <input
+                            type="email"
+                            id="email"
+                            name="email"
+                            placeholder="ejemplo@correo.com"
+                            autocomplete="email"
+                            required
+                        >
+                    </div>
+                </div>
+
+                <div class="campo">
+                    <label for="password">Contraseña</label>
+
+                    <div class="entrada">
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            class="con-boton"
+                            placeholder="Mínimo 4 caracteres"
+                            minlength="4"
+                            autocomplete="new-password"
+                            required
+                        >
+
+                        <button
+                            type="button"
+                            class="mostrar-password"
+                            data-target="password"
+                            aria-label="Mostrar contraseña"
+                        >
+                            Ver
+                        </button>
+                    </div>
+                </div>
+
+                <div class="campo">
+                    <label for="confirmarPassword">Confirmar contraseña</label>
+
+                    <div class="entrada">
+                        <input
+                            type="password"
+                            id="confirmarPassword"
+                            name="confirmarPassword"
+                            class="con-boton"
+                            placeholder="Repite tu contraseña"
+                            minlength="4"
+                            autocomplete="new-password"
+                            required
+                        >
+
+                        <button
+                            type="button"
+                            class="mostrar-password"
+                            data-target="confirmarPassword"
+                            aria-label="Mostrar confirmación de contraseña"
+                        >
+                            Ver
+                        </button>
+                    </div>
+                </div>
+
+                <button
+                    type="submit"
+                    id="btnRegistro"
+                    class="btn-registro"
+                >
+                    📝 Crear mi cuenta
+                </button>
+
+            </form>
+
+            <div
+                id="mensaje"
+                class="mensaje"
+                role="alert"
+                aria-live="polite"
+            ></div>
+
+            <div class="links">
+                ¿Ya tienes una cuenta?
+                <a href="/login">Inicia sesión</a>
+            </div>
+
+            <a href="/" class="volver">
+                ← Volver al inicio
+            </a>
+
+            <div class="nota">
+                EmotiScan · Tu espacio para explorar tus emociones
+            </div>
+
+        </section>
+
+    </main>
+
+    <script>
+        const formulario = document.getElementById("formRegistro");
+        const mensaje = document.getElementById("mensaje");
+        const boton = document.getElementById("btnRegistro");
+
+        // Mostrar u ocultar contraseñas.
+
+        document.querySelectorAll(".mostrar-password").forEach(function(botonVer) {
+
+            botonVer.addEventListener("click", function() {
+
+                const id = this.dataset.target;
+                const campo = document.getElementById(id);
+
+                if (campo.type === "password") {
+                    campo.type = "text";
+                    this.textContent = "Ocultar";
+                    this.setAttribute("aria-label", "Ocultar contraseña");
+                } else {
+                    campo.type = "password";
+                    this.textContent = "Ver";
+                    this.setAttribute("aria-label", "Mostrar contraseña");
+                }
+
+            });
+
+        });
+
+        function mostrarMensaje(tipo, texto) {
+            mensaje.className = "mensaje " + tipo;
+            mensaje.textContent = texto;
+            mensaje.style.display = "block";
+        }
+
+        formulario.addEventListener("submit", async function(event) {
 
             event.preventDefault();
 
+            const nombre = document.getElementById("nombre").value.trim();
+            const email = document.getElementById("email").value.trim();
+            const password = document.getElementById("password").value;
+            const confirmarPassword = document.getElementById("confirmarPassword").value;
 
-            const nombre =
-                document.getElementById(
-                    "nombre"
-                ).value.trim();
+            mensaje.style.display = "none";
 
+            // Validar que las contraseñas coincidan.
 
-            const email =
-                document.getElementById(
-                    "email"
-                ).value.trim();
-
-
-            const password =
-                document.getElementById(
-                    "password"
-                ).value;
-
-
-            const confirmarPassword =
-                document.getElementById(
-                    "confirmarPassword"
-                ).value;
-
-
-            mensaje.style.display =
-                "none";
-
-
-            /* ==========================================
-               VALIDAR CONTRASEÑAS
-            ========================================== */
-
-            if (
-                password !==
-                confirmarPassword
-            ) {
-
-                mensaje.className =
-                    "mensaje error";
-
-                mensaje.textContent =
-                    "❌ Las contraseñas no coinciden.";
-
-                mensaje.style.display =
-                    "block";
-
+            if (password !== confirmarPassword) {
+                mostrarMensaje("error", "❌ Las contraseñas no coinciden.");
                 return;
-
             }
 
+            // Validar longitud mínima.
 
-            /* ==========================================
-               VALIDAR LONGITUD
-            ========================================== */
-
-            if (
-                password.length < 4
-            ) {
-
-                mensaje.className =
-                    "mensaje error";
-
-                mensaje.textContent =
-                    "❌ La contraseña debe tener al menos 4 caracteres.";
-
-                mensaje.style.display =
-                    "block";
-
+            if (password.length < 4) {
+                mostrarMensaje("error", "❌ La contraseña debe tener al menos 4 caracteres.");
                 return;
-
             }
 
-
-            /* ==========================================
-               DESACTIVAR BOTÓN
-            ========================================== */
-
-            boton.disabled =
-                true;
-
-            boton.textContent =
-                "Creando cuenta...";
-
+            boton.disabled = true;
+            boton.textContent = "Creando cuenta...";
 
             try {
 
+                const respuesta = await fetch("/registro", {
 
-                /* ======================================
-                   ENVIAR AL SERVIDOR
-                ====================================== */
+                    method: "POST",
 
-                const respuesta =
-                    await fetch(
-                        "/registro",
-                        {
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
 
-                            method: "POST",
+                    body: JSON.stringify({
+                        nombre: nombre,
+                        email: email,
+                        password: password
+                    })
 
-                            headers: {
+                });
 
-                                "Content-Type":
-                                    "application/json"
+                const datos = await respuesta.json();
 
-                            },
+                if (respuesta.ok && datos.success) {
 
-                            body:
-                                JSON.stringify({
-
-                                    nombre:
-                                        nombre,
-
-                                    email:
-                                        email,
-
-                                    password:
-                                        password
-
-                                })
-
-                        }
+                    mostrarMensaje(
+                        "exito",
+                        "✅ Registro exitoso. Redirigiendo al inicio de sesión..."
                     );
 
+                    setTimeout(function() {
 
-                const datos =
-                    await respuesta.json();
+                        window.location.href = datos.redirect || "/login";
 
+                    }, 1500);
 
-                /* ======================================
-                   REGISTRO EXITOSO
-                ====================================== */
+                } else {
 
-                if (
-                    datos.success
-                ) {
-
-                    mensaje.className =
-                        "mensaje exito";
-
-                    mensaje.textContent =
-                        "✅ Registro exitoso. Redirigiendo al inicio de sesión...";
-
-                    mensaje.style.display =
-                        "block";
-
-
-                    setTimeout(
-                        function() {
-
-                            window.location.href =
-                                datos.redirect ||
-                                "/login";
-
-                        },
-                        1500
+                    mostrarMensaje(
+                        "error",
+                        "❌ " + (datos.error || "No se pudo crear la cuenta.")
                     );
 
+                    boton.disabled = false;
+                    boton.textContent = "📝 Crear mi cuenta";
 
                 }
 
-                /* ======================================
-                   ERROR
-                ====================================== */
+            } catch (error) {
 
-                else {
+                console.error("Error en el registro:", error);
 
-                    mensaje.className =
-                        "mensaje error";
-
-                    mensaje.textContent =
-                        "❌ " +
-                        (
-                            datos.error ||
-                            "No se pudo crear la cuenta."
-                        );
-
-                    mensaje.style.display =
-                        "block";
-
-
-                    boton.disabled =
-                        false;
-
-                    boton.textContent =
-                        "📝 Crear cuenta";
-
-                }
-
-
-            }
-
-            catch (error) {
-
-
-                console.error(
-                    error
+                mostrarMensaje(
+                    "error",
+                    "❌ No se pudo conectar con el servidor. Intenta nuevamente."
                 );
 
-
-                mensaje.className =
-                    "mensaje error";
-
-                mensaje.textContent =
-                    "❌ No se pudo conectar con el servidor.";
-
-                mensaje.style.display =
-                    "block";
-
-
-                boton.disabled =
-                    false;
-
-                boton.textContent =
-                    "📝 Crear cuenta";
+                boton.disabled = false;
+                boton.textContent = "📝 Crear mi cuenta";
 
             }
 
-        }
-    );
-
-
-</script>
-
+        });
+    </script>
 
 </body>
-
 </html>

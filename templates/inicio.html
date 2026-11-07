@@ -1,736 +1,918 @@
-﻿<!DOCTYPE html>
+﻿
+<!DOCTYPE html>
 <html lang="es">
 
 <head>
-
     <meta charset="UTF-8">
-
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0"
-    >
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#7563e8">
 
     <title>EmotiScan - Inicio</title>
 
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 
     <style>
 
         * {
+            margin: 0;
+            padding: 0;
             box-sizing: border-box;
         }
 
+        :root {
+            --morado: #7665e8;
+            --morado-oscuro: #5946ca;
+            --azul: #61b8ee;
+            --texto: #292747;
+            --gris: #77768d;
+            --blanco: #ffffff;
+        }
 
         body {
-
-            margin: 0;
-
             min-height: 100vh;
-
-            font-family: Arial, sans-serif;
-
+            font-family: 'Nunito', sans-serif;
+            color: var(--texto);
             background:
-                radial-gradient(
-                    circle at top left,
-                    #273469 0%,
-                    #1a1a2e 45%,
-                    #0f0f1f 100%
-                );
-
-            color: white;
-
-            display: flex;
-
-            align-items: center;
-
-            justify-content: center;
-
-            padding: 20px;
-
+                radial-gradient(circle at 5% 10%, #e4dfff 0, transparent 32%),
+                radial-gradient(circle at 95% 85%, #d8f0ff 0, transparent 30%),
+                linear-gradient(135deg, #f7f5ff, #edf5ff);
+            padding: 35px 20px;
+            overflow-x: hidden;
         }
 
+        a {
+            text-decoration: none;
+        }
+
+        /* FONDO DECORATIVO */
+
+        .decoracion {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(2px);
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .decoracion.uno {
+            width: 230px;
+            height: 230px;
+            background: rgba(166, 146, 255, .16);
+            top: 8%;
+            left: -90px;
+        }
+
+        .decoracion.dos {
+            width: 300px;
+            height: 300px;
+            background: rgba(107, 190, 255, .15);
+            right: -120px;
+            bottom: 5%;
+        }
+
+        /* CONTENEDOR PRINCIPAL */
 
         .container {
-
             width: 100%;
-
-            max-width: 1000px;
-
-            background: rgba(
-                22,
-                33,
-                62,
-                0.95
-            );
-
-            border-radius: 25px;
-
-            padding: 50px 40px;
-
-            box-shadow:
-                0 20px 60px
-                rgba(0, 0, 0, 0.45);
-
-            text-align: center;
-
-            animation: aparecer 0.8s ease;
-
+            max-width: 1080px;
+            margin: auto;
+            background: rgba(255, 255, 255, .91);
+            border: 1px solid rgba(255, 255, 255, .95);
+            border-radius: 30px;
+            overflow: hidden;
+            box-shadow: 0 25px 80px rgba(79, 65, 153, .13);
+            animation: aparecer .8s ease;
         }
 
+        /* BARRA SUPERIOR */
 
-        /* ==================================================
-           LOGO
-           ================================================== */
-
-        .logo {
-
-            width: 110px;
-
-            height: 110px;
-
-            margin: 0 auto 20px;
-
-            border-radius: 50%;
-
-            background:
-                linear-gradient(
-                    135deg,
-                    #e94560,
-                    #8e44ad
-                );
-
+        .navbar {
             display: flex;
-
             align-items: center;
-
-            justify-content: center;
-
-            font-size: 55px;
-
-            box-shadow:
-                0 10px 30px
-                rgba(233, 69, 96, 0.35);
-
+            justify-content: space-between;
+            padding: 22px 45px;
+            border-bottom: 1px solid #f0eff9;
+            gap: 15px;
         }
 
-
-        /* ==================================================
-           TITULOS
-           ================================================== */
-
-        h1 {
-
-            font-size: 52px;
-
-            margin: 10px 0;
-
-            background:
-                linear-gradient(
-                    90deg,
-                    #ffffff,
-                    #a8d8ea
-                );
-
-            -webkit-background-clip: text;
-
-            -webkit-text-fill-color: transparent;
-
-        }
-
-
-        .subtitulo {
-
-            font-size: 24px;
-
-            color: #a8d8ea;
-
-            margin: 10px 0 20px;
-
-        }
-
-
-        .descripcion {
-
-            max-width: 700px;
-
-            margin: 0 auto;
-
-            font-size: 18px;
-
-            line-height: 1.7;
-
-            color: #d7d7e8;
-
-        }
-
-
-        /* ==================================================
-           EMOCIONES
-           ================================================== */
-
-        .emociones {
-
+        .marca {
             display: flex;
+            align-items: center;
+            gap: 12px;
+        }
 
+        .marca-icono {
+            width: 48px;
+            height: 48px;
+            display: flex;
             justify-content: center;
-
-            gap: 20px;
-
-            flex-wrap: wrap;
-
-            margin: 35px 0;
-
-        }
-
-
-        .emocion {
-
-            min-width: 130px;
-
-            padding: 18px 15px;
-
+            align-items: center;
             border-radius: 15px;
-
-            background: #0f3460;
-
-            border: 1px solid
-                rgba(168, 216, 234, 0.15);
-
-            transition:
-                transform 0.3s,
-                box-shadow 0.3s;
-
+            background: linear-gradient(135deg, #8776f4, #5d9be9);
+            color: white;
+            font-size: 26px;
+            box-shadow: 0 7px 18px rgba(118, 101, 232, .25);
         }
 
-
-        .emocion:hover {
-
-            transform: translateY(-7px);
-
-            box-shadow:
-                0 10px 25px
-                rgba(0, 0, 0, 0.3);
-
+        .marca-nombre {
+            font-size: 23px;
+            font-weight: 900;
+            letter-spacing: -.7px;
+            color: #302b57;
         }
 
+        .marca-nombre span {
+            color: var(--morado);
+        }
 
-        .emoji {
+        .estado {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #f0edff;
+            color: #6755d3;
+            padding: 9px 16px;
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: 800;
+        }
 
+        .estado-punto {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #55c99a;
+            box-shadow: 0 0 0 4px rgba(85, 201, 154, .13);
+        }
+
+        /* HERO */
+
+        .hero {
+            display: grid;
+            grid-template-columns: 1.2fr .8fr;
+            align-items: center;
+            gap: 30px;
+            padding: 65px 65px 45px;
+        }
+
+        .etiqueta {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #f0edff;
+            color: #705bd7;
+            padding: 9px 16px;
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: 900;
+            letter-spacing: .5px;
+            margin-bottom: 22px;
+        }
+
+        .hero h1 {
+            font-size: clamp(40px, 5vw, 61px);
+            line-height: 1.12;
+            font-weight: 900;
+            letter-spacing: -2px;
+            color: #292547;
+            margin-bottom: 18px;
+        }
+
+        .hero h1 span {
             display: block;
-
-            font-size: 42px;
-
-            margin-bottom: 8px;
-
+            background: linear-gradient(90deg, #7964e8, #55a9e9);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
         }
 
-
-        .nombre-emocion {
-
+        .hero-descripcion {
+            color: #77758e;
             font-size: 16px;
-
-            font-weight: bold;
-
+            line-height: 1.9;
+            max-width: 510px;
+            margin-bottom: 30px;
         }
 
+        /* BOTONES */
 
-        /* ==================================================
-           BOTON PRINCIPAL
-           ================================================== */
+        .botones-principales {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 13px;
+        }
 
         .btn-principal {
-
-            display: inline-block;
-
-            text-decoration: none;
-
-            background:
-                linear-gradient(
-                    135deg,
-                    #e94560,
-                    #c73652
-                );
-
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 16px 25px;
+            border-radius: 14px;
             color: white;
-
-            border: none;
-
-            padding: 17px 45px;
-
-            border-radius: 12px;
-
-            font-size: 20px;
-
-            font-weight: bold;
-
-            cursor: pointer;
-
-            box-shadow:
-                0 8px 25px
-                rgba(233, 69, 96, 0.35);
-
-            transition:
-                transform 0.3s,
-                box-shadow 0.3s;
-
+            font-size: 15px;
+            font-weight: 900;
+            background: linear-gradient(135deg, #8874f5, #6551d8);
+            box-shadow: 0 10px 25px rgba(118, 101, 232, .28);
+            transition: .3s;
         }
-
 
         .btn-principal:hover {
-
-            transform: translateY(-3px)
-                       scale(1.03);
-
-            box-shadow:
-                0 12px 30px
-                rgba(233, 69, 96, 0.5);
-
+            transform: translateY(-4px);
+            box-shadow: 0 15px 30px rgba(118, 101, 232, .38);
         }
-
-
-        /* ==================================================
-           BOTONES SECUNDARIOS
-           ================================================== */
-
-        .acciones {
-
-            display: flex;
-
-            justify-content: center;
-
-            gap: 15px;
-
-            flex-wrap: wrap;
-
-            margin-top: 25px;
-
-        }
-
 
         .btn-secundario {
-
-            display: inline-block;
-
-            text-decoration: none;
-
-            color: #a8d8ea;
-
-            border: 1px solid #0f3460;
-
-            padding: 12px 25px;
-
-            border-radius: 10px;
-
-            font-size: 16px;
-
-            transition:
-                background 0.3s,
-                color 0.3s,
-                transform 0.3s;
-
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 15px 22px;
+            border: 1.5px solid #e4e0fa;
+            border-radius: 14px;
+            color: #6959ce;
+            background: white;
+            font-size: 14px;
+            font-weight: 800;
+            transition: .3s;
         }
-
 
         .btn-secundario:hover {
-
-            background: #0f3460;
-
-            color: white;
-
-            transform: translateY(-2px);
-
+            background: #f3f0ff;
+            transform: translateY(-3px);
+            border-color: #c7bdfa;
         }
 
+        /* ILUSTRACIÓN */
 
-        /* ==================================================
-           USUARIO
-           ================================================== */
+        .hero-visual {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 280px;
+            position: relative;
+        }
+
+        .circulo-grande {
+            width: 265px;
+            height: 265px;
+            border-radius: 50%;
+            background: linear-gradient(145deg, #e9e3ff, #d9efff);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            box-shadow: inset 0 0 35px rgba(255,255,255,.8);
+        }
+
+        .cerebro {
+            width: 175px;
+            height: 175px;
+            border-radius: 45px;
+            background: linear-gradient(145deg, #8976f5, #5d9be9);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 95px;
+            box-shadow: 0 20px 40px rgba(106, 91, 216, .28);
+            transform: rotate(-7deg);
+            animation: flotar 4s ease-in-out infinite;
+        }
+
+        .burbuja {
+            position: absolute;
+            background: white;
+            width: 57px;
+            height: 57px;
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            box-shadow: 0 8px 25px rgba(69, 65, 130, .12);
+            animation: flotar 3s ease-in-out infinite;
+        }
+
+        .burbuja.uno {
+            top: 10px;
+            right: 0;
+        }
+
+        .burbuja.dos {
+            bottom: 20px;
+            left: 0;
+            animation-delay: 1s;
+        }
+
+        .burbuja.tres {
+            bottom: 0;
+            right: 25px;
+            animation-delay: .5s;
+        }
+
+        /* SECCIÓN EMOCIONES */
+
+        .seccion-emociones {
+            padding: 35px 60px 40px;
+            background: #faf9ff;
+            border-top: 1px solid #f0eff9;
+        }
+
+        .encabezado-seccion {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .encabezado-seccion h2 {
+            font-size: 25px;
+            color: #302b57;
+            font-weight: 900;
+            margin-bottom: 7px;
+        }
+
+        .encabezado-seccion p {
+            font-size: 14px;
+            color: #85829c;
+        }
+
+        .emociones {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 17px;
+        }
+
+        .emocion {
+            background: white;
+            border: 1px solid #eeecf8;
+            border-radius: 20px;
+            padding: 22px 12px;
+            text-align: center;
+            transition: .3s;
+            box-shadow: 0 5px 18px rgba(58, 48, 110, .035);
+        }
+
+        .emocion:hover {
+            transform: translateY(-7px);
+            box-shadow: 0 13px 28px rgba(76, 64, 143, .11);
+        }
+
+        .emoji {
+            width: 62px;
+            height: 62px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 12px;
+            border-radius: 19px;
+            font-size: 35px;
+        }
+
+        .felicidad .emoji {
+            background: #fff4d8;
+        }
+
+        .tristeza .emoji {
+            background: #e5f1ff;
+        }
+
+        .enojo .emoji {
+            background: #ffe8e9;
+        }
+
+        .neutral .emoji {
+            background: #efedff;
+        }
+
+        .nombre-emocion {
+            font-size: 15px;
+            font-weight: 900;
+            color: #45415f;
+        }
+
+        .descripcion-emocion {
+            font-size: 11px;
+            color: #9996aa;
+            margin-top: 5px;
+        }
+
+        /* ACCESO A HISTORIAL */
+
+        .historial {
+            margin: 25px 60px;
+            padding: 20px 25px;
+            border-radius: 18px;
+            background: linear-gradient(110deg, #f0edff, #eaf5ff);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+        }
+
+        .historial h3 {
+            font-size: 17px;
+            color: #423b76;
+            font-weight: 900;
+        }
+
+        .historial p {
+            color: #85819f;
+            font-size: 12px;
+            margin-top: 4px;
+        }
+
+        .historial a {
+            background: white;
+            color: #705bd7;
+            padding: 12px 17px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 900;
+            white-space: nowrap;
+            transition: .3s;
+        }
+
+        .historial a:hover {
+            background: #705bd7;
+            color: white;
+        }
+
+        /* USUARIO */
 
         .usuario {
-
-            margin-top: 30px;
-
-            color: #aaa;
-
-            font-size: 15px;
-
+            margin: 0 60px 25px;
+            padding: 17px 20px;
+            background: #f6f4ff;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            color: #77718f;
+            font-size: 14px;
         }
-
 
         .usuario strong {
-
-            color: #a8d8ea;
-
+            color: #6553ce;
         }
 
-
-        /* ==================================================
-           INFORMACIÃ“N
-           ================================================== */
-
-        .info {
-
-            margin-top: 35px;
-
-            padding-top: 25px;
-
-            border-top:
-                1px solid
-                rgba(255,255,255,0.1);
-
-            color: #888;
-
-            font-size: 14px;
-
-            line-height: 1.6;
-
+        .logout {
+            color: #e66b83;
+            font-weight: 900;
         }
 
+        .logout:hover {
+            text-decoration: underline;
+        }
 
-        /* ==================================================
-           ANIMACIÃ“N
-           ================================================== */
+        /* LOGIN Y REGISTRO */
+
+        .acciones {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding: 0 20px 30px;
+        }
+
+        .acciones a {
+            padding: 11px 20px;
+            color: #7564d8;
+            border: 1px solid #e5e0fa;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 900;
+            transition: .3s;
+        }
+
+        .acciones a:hover {
+            background: #f1eeff;
+            transform: translateY(-2px);
+        }
+
+        /* PIE */
+
+        .footer {
+            text-align: center;
+            padding: 22px;
+            border-top: 1px solid #f0eff9;
+            color: #aaa7ba;
+            font-size: 12px;
+            line-height: 1.8;
+        }
+
+        .footer strong {
+            color: #7665d9;
+        }
+
+        /* ANIMACIONES */
 
         @keyframes aparecer {
-
             from {
-
                 opacity: 0;
+                transform: translateY(25px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
 
-                transform:
-                    translateY(30px)
-                    scale(0.97);
+        @keyframes flotar {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-9px);
+            }
+        }
 
+        /* RESPONSIVE */
+
+        @media (max-width: 800px) {
+
+            .hero {
+                grid-template-columns: 1fr;
+                text-align: center;
+                padding: 45px 30px 25px;
             }
 
-            to {
+            .hero-descripcion {
+                margin-left: auto;
+                margin-right: auto;
+            }
 
-                opacity: 1;
+            .botones-principales {
+                justify-content: center;
+            }
 
-                transform:
-                    translateY(0)
-                    scale(1);
+            .hero-visual {
+                min-height: 250px;
+            }
 
+            .circulo-grande {
+                width: 225px;
+                height: 225px;
+            }
+
+            .cerebro {
+                width: 150px;
+                height: 150px;
+                font-size: 80px;
+            }
+
+            .seccion-emociones {
+                padding: 30px 25px;
+            }
+
+            .historial,
+            .usuario {
+                margin-left: 25px;
+                margin-right: 25px;
+            }
+        }
+
+        @media (max-width: 550px) {
+
+            body {
+                padding: 12px;
+            }
+
+            .container {
+                border-radius: 23px;
+            }
+
+            .navbar {
+                padding: 17px 18px;
+            }
+
+            .marca-nombre {
+                font-size: 19px;
+            }
+
+            .marca-icono {
+                width: 42px;
+                height: 42px;
+                font-size: 22px;
+            }
+
+            .estado {
+                font-size: 10px;
+                padding: 8px 10px;
+            }
+
+            .hero {
+                padding: 38px 20px 25px;
+            }
+
+            .hero h1 {
+                font-size: 43px;
+            }
+
+            .hero-descripcion {
+                font-size: 14px;
+            }
+
+            .botones-principales {
+                flex-direction: column;
+            }
+
+            .btn-principal,
+            .btn-secundario {
+                width: 100%;
+            }
+
+            .emociones {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 12px;
+            }
+
+            .encabezado-seccion h2 {
+                font-size: 21px;
+            }
+
+            .historial {
+                margin: 20px 15px;
+                padding: 17px;
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .historial a {
+                width: 100%;
+                text-align: center;
+            }
+
+            .usuario {
+                margin: 0 15px 20px;
+                justify-content: center;
+                text-align: center;
+            }
+
+            .acciones {
+                padding-bottom: 22px;
             }
 
         }
 
-
-        /* ==================================================
-           RESPONSIVE
-           ================================================== */
-
-        @media (max-width: 600px) {
-
-            body {
-
-                padding: 10px;
-
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: .01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: .01ms !important;
             }
-
-
-            .container {
-
-                padding: 35px 20px;
-
-            }
-
-
-            h1 {
-
-                font-size: 40px;
-
-            }
-
-
-            .subtitulo {
-
-                font-size: 20px;
-
-            }
-
-
-            .descripcion {
-
-                font-size: 16px;
-
-            }
-
-
-            .logo {
-
-                width: 90px;
-
-                height: 90px;
-
-                font-size: 45px;
-
-            }
-
-
-            .btn-principal {
-
-                width: 90%;
-
-                padding: 15px;
-
-            }
-
         }
 
     </style>
 
 </head>
 
-
 <body>
 
+<div class="decoracion uno"></div>
+<div class="decoracion dos"></div>
 
 <div class="container">
 
+    <!-- BARRA SUPERIOR -->
 
-    <!-- ==================================================
-         LOGO
-         ================================================== -->
+    <header class="navbar">
 
-    <div class="logo">
+        <div class="marca">
 
-        🧠
+            <div class="marca-icono">🧠</div>
 
-    </div>
+            <div class="marca-nombre">
+                Emoti<span>Scan</span>
+            </div>
 
+        </div>
 
-    <!-- ==================================================
-         TITULO
-         ================================================== -->
+        <div class="estado">
+            <span class="estado-punto"></span>
+            Inteligencia Artificial
+        </div>
 
-    <h1>
-
-        EmotiScan
-
-    </h1>
-
-
-    <div class="subtitulo">
-
-        Reconocimiento de emociones con Inteligencia Artificial
-
-    </div>
+    </header>
 
 
-    <!-- ==================================================
-         DESCRIPCIÃ“N
-         ================================================== -->
+    <!-- BIENVENIDA -->
 
-    <p class="descripcion">
+    <section class="hero">
 
-        Bienvenido a <strong>EmotiScan</strong>, una aplicación
-        desarrollada para analizar expresiones faciales mediante
-        Inteligencia Artificial y reconocer diferentes estados
-        emocionales.
+        <div class="hero-contenido">
 
-    </p>
+            <div class="etiqueta">
+                ✨ TECNOLOGÍA QUE RECONOCE EMOCIONES
+            </div>
 
+            <h1>
+                Conoce tus
+                <span>emociones.</span>
+            </h1>
 
-    <!-- ==================================================
-         EMOCIONES
-         ================================================== -->
+            <p class="hero-descripcion">
 
-    <div class="emociones">
+                Bienvenido a <strong>EmotiScan</strong>, una aplicación
+                inteligente que analiza expresiones faciales mediante
+                Inteligencia Artificial para identificar diferentes
+                estados emocionales.
 
+                Descubre cómo se reflejan tus emociones durante
+                tus actividades diarias.
 
-        <div class="emocion">
+            </p>
 
-            <span class="emoji">
+            <div class="botones-principales">
 
-                😊
+                <a href="/camara" class="btn-principal">
+                    📷 Comenzar detección
+                    <span>→</span>
+                </a>
 
-            </span>
+                {% if session.get("usuario_id") or session.get("user") %}
 
-            <span class="nombre-emocion">
+                <a href="/historial-tiempo" class="btn-secundario">
+                    📊 Mi historial
+                </a>
 
-                Felicidad
+                {% endif %}
 
-            </span>
+            </div>
 
         </div>
 
 
-        <div class="emocion">
+        <!-- ILUSTRACIÓN -->
 
-            <span class="emoji">
+        <div class="hero-visual">
 
-                😢
+            <div class="circulo-grande">
 
-            </span>
+                <div class="cerebro">
+                    🧠
+                </div>
 
-            <span class="nombre-emocion">
+                <div class="burbuja uno">😊</div>
+                <div class="burbuja dos">😢</div>
+                <div class="burbuja tres">✨</div>
 
-                Tristeza
+            </div>
 
-            </span>
+        </div>
+
+    </section>
+
+
+    <!-- EMOCIONES -->
+
+    <section class="seccion-emociones">
+
+        <div class="encabezado-seccion">
+
+            <h2>¿Qué emociones podemos reconocer?</h2>
+
+            <p>Cuatro categorías emocionales identificadas por nuestro modelo de IA.</p>
 
         </div>
 
 
-        <div class="emocion">
+        <div class="emociones">
 
-            <span class="emoji">
+            <div class="emocion felicidad">
 
-                😡
+                <div class="emoji">😊</div>
 
-            </span>
+                <div class="nombre-emocion">
+                    Felicidad
+                </div>
 
-            <span class="nombre-emocion">
+                <div class="descripcion-emocion">
+                    Alegría y bienestar
+                </div>
 
-                Furia
+            </div>
 
-            </span>
+
+            <div class="emocion tristeza">
+
+                <div class="emoji">😢</div>
+
+                <div class="nombre-emocion">
+                    Tristeza
+                </div>
+
+                <div class="descripcion-emocion">
+                    Expresión de tristeza
+                </div>
+
+            </div>
+
+
+            <div class="emocion enojo">
+
+                <div class="emoji">😡</div>
+
+                <div class="nombre-emocion">
+                    Enojo
+                </div>
+
+                <div class="descripcion-emocion">
+                    Expresión de enojo
+                </div>
+
+            </div>
+
+
+            <div class="emocion neutral">
+
+                <div class="emoji">😐</div>
+
+                <div class="nombre-emocion">
+                    Neutral
+                </div>
+
+                <div class="descripcion-emocion">
+                    Expresión neutra
+                </div>
+
+            </div>
 
         </div>
 
-
-        <div class="emocion">
-
-            <span class="emoji">
-
-                😐
-
-            </span>
-
-            <span class="nombre-emocion">
-
-                Neutral
-
-            </span>
-
-        </div>
+    </section>
 
 
-    </div>
-
-
-    <!-- ==================================================
-         BOTÃ“N PRINCIPAL
-         ================================================== -->
-
-    <a
-        href="/camara"
-        class="btn-principal"
-    >
-
-        Comenzar Detección
+    <!-- HISTORIAL -->
 
     {% if session.get("usuario_id") or session.get("user") %}
-    <a
-        href="/historial-tiempo"
-        class="btn-secundario"
-        style="
-            display:inline-block;
-            margin:15px auto;
-            padding:12px 20px;
-            border-radius:12px;
-            text-decoration:none;
-        "
-    >
-        Historial de Analisis por tiempo
-    </a>
+
+    <section class="historial">
+
+        <div>
+
+            <h3>📈 Tu historial emocional</h3>
+
+            <p>Consulta tus registros, duración y estadísticas de análisis.</p>
+
+        </div>
+
+        <a href="/historial-tiempo">
+            Ver mi historial →
+        </a>
+
+    </section>
+
     {% endif %}
 
 
-    </a>
+    <!-- USUARIO -->
 
-
-    <!-- ==================================================
-         BOTONES LOGIN / REGISTRO
-         ================================================== -->
-
-    <div class="acciones">
-
-        <a
-            href="/login"
-            class="btn-secundario"
-        >
-
-        Iniciar Sesión
-
-        </a>
-
-        <a
-            href="/registro"
-            class="btn-secundario"
-        >
-
-            Registrarse
-
-        </a>
-
-
-    </div>
-
-
-    <!-- ==================================================
-         USUARIO
-         ================================================== -->
-
-    {% if session.get("usuario_id") %}
+    {% if session.get("usuario_id") or session.get("user") %}
 
     <div class="usuario">
 
-        Sesión Iniciada como:
+        <div>
 
-        <strong>
+            👋 ¡Hola!
 
-            {{ session.get("usuario_nombre", "Usuario") }}
+            <strong>
+                {{ session.get("usuario_nombre") or session.get("user") or "Usuario" }}
+            </strong>
 
-        </strong>
+            <br>
 
-        <br>
+            <span>Nos alegra tenerte de nuevo en EmotiScan.</span>
 
-        <a
-            href="/logout"
-            style="
-                color:#e94560;
-                text-decoration:none;
-                display:inline-block;
-                margin-top:10px;
-            "
-        >
+        </div>
 
-            Cerrar Sesión
-
+        <a href="/logout" class="logout">
+            Cerrar sesión ↗
         </a>
 
     </div>
 
     {% endif %}
 
+    <!-- PIE DE PÁGINA -->
 
-    <!-- ==================================================
-         INFORMACIÃ“N
-         ================================================== -->
+    <footer class="footer">
 
-    <div class="info">
+        <strong>EmotiScan</strong> · Reconocimiento de emociones con Inteligencia Artificial.
 
-        EmotiScan utiliza Inteligencia Artificial para
-        realizar el reconocimiento de emociones a partir
-        de expresiones faciales.
+        <br>
 
-        <br><br>
+        Tecnología para explorar y comprender las expresiones emocionales.
 
-        Las emociones analizadas son:
+        <br>
 
-        <strong>
+        © 2026 EmotiScan. Todos los derechos reservados.
 
-            Felicidad, Tristeza, Furia y Neutral.
-
-        </strong>
-
-    </div>
-
+    </footer>
 
 </div>
 
-
 </body>
-
 </html>

@@ -1,98 +1,507 @@
-﻿<!DOCTYPE html>
+﻿
+<!DOCTYPE html>
 <html lang="es">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Historial de Análisis por tiempo | EmotiScan</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
     <style>
-        * { box-sizing: border-box; }
+        * {
+            box-sizing: border-box;
+        }
+
+        :root {
+            --morado: #7665e9;
+            --morado-oscuro: #6254d8;
+            --azul: #5685e5;
+            --texto: #27345b;
+            --secundario: #8991a9;
+            --borde: #e8eaf4;
+            --fondo: #f5f6ff;
+        }
+
         body {
             margin: 0;
-            padding: 24px;
-            font-family: Arial, sans-serif;
-            background: #f4f6fb;
-            color: #20243a;
+            min-height: 100vh;
+            padding: 30px 18px;
+            font-family: 'Nunito', 'Segoe UI', Arial, sans-serif;
+            background:
+                radial-gradient(circle at 8% 8%, #e9e5ff 0%, transparent 32%),
+                radial-gradient(circle at 95% 90%, #dceaff 0%, transparent 32%),
+                linear-gradient(135deg, #f8f7ff, #eef3ff);
+            color: var(--texto);
         }
-        .contenedor { max-width: 1050px; margin: auto; }
-        .cabecera, .sesion, .vacio {
+
+        .contenedor {
+            width: 100%;
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        /* ENCABEZADO */
+
+        .cabecera {
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 25px;
+            padding: 35px;
+            border-radius: 25px;
+            background: linear-gradient(120deg, #7665e9, #5685e5);
+            color: white;
+            box-shadow: 0 15px 35px rgba(104, 98, 218, 0.2);
+        }
+
+        .cabecera::after {
+            content: "📊";
+            position: absolute;
+            top: 25px;
+            right: 45px;
+            font-size: 100px;
+            opacity: 0.17;
+            transform: rotate(12deg);
+            pointer-events: none;
+        }
+
+        .marca {
+            position: relative;
+            z-index: 1;
+            margin-bottom: 18px;
+            font-size: 18px;
+            font-weight: 900;
+            letter-spacing: 0.5px;
+        }
+
+        .marca span {
+            color: #dceaff;
+        }
+
+        .cabecera h1 {
+            position: relative;
+            z-index: 1;
+            margin: 0 0 12px;
+            font-size: 32px;
+            font-weight: 900;
+        }
+
+        .cabecera > p {
+            position: relative;
+            z-index: 1;
+            max-width: 700px;
+            margin: 8px 0;
+            color: rgba(255, 255, 255, 0.92);
+            font-size: 15px;
+            line-height: 1.7;
+        }
+
+        .cabecera .nota {
+            color: rgba(255, 255, 255, 0.78);
+            font-size: 13px;
+        }
+
+        /* BOTONES */
+
+        .acciones {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 25px;
+        }
+
+        .boton {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            min-height: 43px;
+            padding: 11px 17px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 11px;
             background: white;
-            border-radius: 16px;
-            padding: 22px;
-            margin-bottom: 20px;
-            box-shadow: 0 4px 16px rgba(0,0,0,.06);
+            color: #6254d8;
+            font-size: 13px;
+            font-weight: 900;
+            text-decoration: none;
+            transition: 0.25s;
         }
-        h1 { margin-top: 0; color: #493c91; }
-        h2 { color: #493c91; }
+
+        .boton:hover {
+            transform: translateY(-3px);
+            background: #f3f0ff;
+            box-shadow: 0 8px 18px rgba(40, 35, 100, 0.15);
+            text-decoration: none;
+        }
+
+        .boton.secundario {
+            border-color: rgba(255, 255, 255, 0.45);
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+        }
+
+        .boton.secundario:hover {
+            background: rgba(255, 255, 255, 0.27);
+        }
+
+        /* TARJETAS DE SESIÓN */
+
+        .sesion {
+            margin-bottom: 25px;
+            padding: 28px;
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            border-radius: 22px;
+            background: white;
+            box-shadow: 0 12px 32px rgba(57, 65, 125, 0.08);
+        }
+
+        .sesion h2 {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 0 0 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--borde);
+            color: var(--morado);
+            font-size: 23px;
+            font-weight: 900;
+        }
+
+        .sesion > p {
+            margin: 11px 0;
+            color: #6f7893;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .sesion > p strong {
+            color: var(--texto);
+        }
+
+        /* RESUMEN DE DATOS */
+
         .resumen {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
-            gap: 12px;
-            margin: 18px 0;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin: 25px 0 30px;
         }
+
         .dato {
-            padding: 14px;
-            border-radius: 10px;
-            background: #f0efff;
+            position: relative;
+            min-width: 0;
+            padding: 20px 17px;
+            overflow: hidden;
+            border: 1px solid #e9e7fb;
+            border-radius: 15px;
+            background: linear-gradient(145deg, #faf9ff, #f0efff);
+            color: #747d99;
+            font-size: 13px;
+            font-weight: 800;
+        }
+
+        .dato:nth-child(2) {
+            background: linear-gradient(145deg, #f1f5ff, #eaf0ff);
+            border-color: #e0e9ff;
+        }
+
+        .dato:nth-child(3) {
+            background: linear-gradient(145deg, #f1fbff, #e8f7ff);
+            border-color: #dceefa;
+        }
+
+        .dato:nth-child(4) {
+            background: linear-gradient(145deg, #f1fff8, #e9fbf3);
+            border-color: #dcf2e6;
+        }
+
+        .dato strong {
+            display: block;
+            margin-top: 10px;
+            color: var(--morado);
+            font-size: 23px;
+            font-weight: 900;
             overflow-wrap: anywhere;
         }
-        .dato strong { display: block; margin-top: 8px; font-size: 20px; }
-        .tabla-contenedor { overflow-x: auto; }
-        table { width: 100%; border-collapse: collapse; margin-top: 12px; }
-        th, td {
+
+        .dato:nth-child(2) strong {
+            color: #5878d7;
+        }
+
+        .dato:nth-child(3) strong {
+            color: #3193ba;
+        }
+
+        .dato:nth-child(4) strong {
+            color: #259b70;
+        }
+
+        /* SECCIONES Y TABLAS */
+
+        .sesion h3 {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            margin: 28px 0 15px;
+            color: #45527d;
+            font-size: 18px;
+            font-weight: 900;
+        }
+
+        .sesion h3::before {
+            content: "";
+            width: 5px;
+            height: 22px;
+            border-radius: 5px;
+            background: linear-gradient(var(--morado), var(--azul));
+        }
+
+        .tabla-contenedor {
+            width: 100%;
+            overflow-x: auto;
+            border: 1px solid var(--borde);
+            border-radius: 13px;
+            background: white;
+        }
+
+        table {
+            width: 100%;
+            min-width: 450px;
+            margin-top: 0;
+            border-collapse: collapse;
             text-align: left;
-            padding: 11px;
-            border-bottom: 1px solid #e5e7ef;
         }
-        th { background: #f0efff; }
-        .boton {
-            display: inline-block;
-            padding: 10px 15px;
-            border-radius: 9px;
-            background: #493c91;
+
+        th, td {
+            padding: 15px;
+            border-bottom: 1px solid #edf0f6;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        th {
+            background: #f2f0ff;
+            color: #6254bd;
+            font-size: 12px;
+            font-weight: 900;
+            letter-spacing: 0.2px;
+        }
+
+        td {
+            color: #68718d;
+            font-weight: 600;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        tbody tr:hover {
+            background: #fafaff;
+        }
+
+        /* NOTAS */
+
+        .nota {
+            color: #8991a9;
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        .sesion > .nota {
+            padding: 13px 15px;
+            border-radius: 10px;
+            background: #f5f6fc;
+        }
+
+        /* ESTADO VACÍO */
+
+        .vacio {
+            padding: 55px 25px;
+            border: 1px solid white;
+            border-radius: 22px;
+            background: white;
+            box-shadow: 0 12px 32px rgba(57, 65, 125, 0.08);
+            text-align: center;
+        }
+
+        .vacio h2 {
+            margin: 0 0 12px;
+            color: var(--morado);
+            font-size: 25px;
+            font-weight: 900;
+        }
+
+        .vacio p {
+            margin: 0 auto 25px;
+            color: var(--secundario);
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        .vacio .boton {
+            background: linear-gradient(110deg, var(--morado), var(--azul));
             color: white;
-            text-decoration: none;
-            margin: 5px 5px 5px 0;
         }
-        .secundario { background: #e9e7f8; color: #493c91; }
-        .nota { color: #62677a; font-size: 14px; }
-        @media (max-width: 600px) {
-            body { padding: 12px; }
-            .cabecera, .sesion, .vacio { padding: 16px; }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 700px) {
+            body {
+                padding: 15px 10px;
+            }
+
+            .cabecera {
+                padding: 27px 22px;
+                border-radius: 20px;
+            }
+
+            .cabecera::after {
+                top: 20px;
+                right: 15px;
+                font-size: 65px;
+            }
+
+            .cabecera h1 {
+                max-width: 80%;
+                font-size: 25px;
+            }
+
+            .cabecera > p {
+                font-size: 13px;
+            }
+
+            .acciones {
+                flex-direction: column;
+            }
+
+            .boton {
+                width: 100%;
+            }
+
+            .sesion {
+                padding: 20px 15px;
+                border-radius: 17px;
+            }
+
+            .sesion h2 {
+                font-size: 20px;
+            }
+
+            .resumen {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 10px;
+            }
+
+            .dato {
+                padding: 15px 12px;
+                font-size: 12px;
+            }
+
+            .dato strong {
+                font-size: 19px;
+            }
+
+            .sesion h3 {
+                font-size: 16px;
+            }
+
+            th, td {
+                padding: 11px;
+            }
+        }
+
+        @media (max-width: 380px) {
+            .resumen {
+                grid-template-columns: 1fr;
+            }
+
+            .cabecera h1 {
+                max-width: 100%;
+                font-size: 23px;
+            }
         }
     </style>
 </head>
+
 <body>
+
 <main class="contenedor">
+
     <section class="cabecera">
-        <h1>📊 Historial de Analisis por tiempo</h1>
-        <p>Hola, {{ nombre }}. Aquí puedes consultar los análisis que quedaron registrados.</p>
+
+        <div class="marca">
+            Emoti<span>Scan</span> 🧠
+        </div>
+
+        <h1>📊 Historial de Análisis por tiempo</h1>
+
+        <p>
+            Hola, {{ nombre }}. Aquí puedes consultar los análisis que quedaron registrados.
+        </p>
+
         <p class="nota">
             El historial utiliza las sesiones y detecciones guardadas.
             No inicia la cámara ni genera análisis nuevos.
         </p>
-        <a class="boton" href="/inicio">🏠 Volver al inicio</a>
-        <a class="boton secundario" href="/historial-tiempo/exportar-excel">&#128229; Exportar a Excel</a>
-        <a class="boton secundario" href="/historial-tiempo">Ver historial de emociones</a>
+
+        <div class="acciones">
+            <a class="boton" href="/inicio">🏠 Volver al inicio</a>
+
+            <a class="boton secundario" href="/historial-tiempo/exportar-excel">
+                &#128229; Exportar a Excel
+            </a>
+
+            <a class="boton secundario" href="/historial-tiempo">
+                Ver historial de emociones
+            </a>
+        </div>
+
     </section>
 
     {% if historial %}
+
         {% for item in historial %}
+
             {% set datos = item.estadisticas %}
+
             <section class="sesion">
-                <h2>Sesión #{{ item.id }}</h2>
-                <p><strong>Inicio:</strong> {{ item.fecha_inicio or "Sin fecha registrada" }}</p>
-                <p><strong>Finalización:</strong> {{ item.fecha_fin or "Sesión aún activa o sin fecha de cierre" }}</p>
-                <p><strong>Estado:</strong> {{ item.estado or "Sin estado" }}</p>
+
+                <h2>📋 Sesión #{{ item.id }}</h2>
+
+                <p>
+                    <strong>Inicio:</strong>
+                    {{ item.fecha_inicio or "Sin fecha registrada" }}
+                </p>
+
+                <p>
+                    <strong>Finalización:</strong>
+                    {{ item.fecha_fin or "Sesión aún activa o sin fecha de cierre" }}
+                </p>
+
+                <p>
+                    <strong>Estado:</strong>
+                    {{ item.estado or "Sin estado" }}
+                </p>
 
                 <div class="resumen">
+
                     <div class="dato">
                         Total de detecciones
                         <strong>{{ datos.total_detecciones }}</strong>
                     </div>
+
                     <div class="dato">
                         Emoción principal
                         <strong>{{ datos.emocion_principal or "Sin detecciones" }}</strong>
                     </div>
+
                     <div class="dato">
                         Duración
                         <strong>
@@ -100,16 +509,22 @@
                             {{ (segundos // 60) }} min {{ (segundos % 60) }} s
                         </strong>
                     </div>
+
                     <div class="dato">
                         Confianza promedio
                         <strong>{{ "%.1f"|format(datos.confianza_promedio) }}%</strong>
                     </div>
+
                 </div>
 
                 <h3>Emociones detectadas por minuto</h3>
+
                 {% if datos.por_minuto %}
+
                     <div class="tabla-contenedor">
+
                         <table>
+
                             <thead>
                                 <tr>
                                     <th>Minuto registrado</th>
@@ -117,29 +532,47 @@
                                     <th>Detalle por emoción</th>
                                 </tr>
                             </thead>
+
                             <tbody>
+
                                 {% for minuto in datos.por_minuto %}
+
                                     <tr>
                                         <td>{{ minuto.minuto }}</td>
+
                                         <td>{{ minuto.total }}</td>
+
                                         <td>
                                             {% for emocion, cantidad in minuto.emociones.items() %}
                                                 {{ emocion }}: {{ cantidad }}{% if not loop.last %}; {% endif %}
                                             {% endfor %}
                                         </td>
                                     </tr>
+
                                 {% endfor %}
+
                             </tbody>
+
                         </table>
+
                     </div>
+
                 {% else %}
-                    <p class="nota">Esta sesiÃ³n no tiene detecciones vinculadas.</p>
+
+                    <p class="nota">
+                        Esta sesión no tiene detecciones vinculadas.
+                    </p>
+
                 {% endif %}
 
                 <h3>Resumen de emociones de la sesión</h3>
+
                 {% if datos.emociones %}
+
                     <div class="tabla-contenedor">
+
                         <table>
+
                             <thead>
                                 <tr>
                                     <th>Emoción</th>
@@ -147,28 +580,51 @@
                                     <th>Porcentaje</th>
                                 </tr>
                             </thead>
+
                             <tbody>
+
                                 {% for emocion in datos.emociones %}
+
                                     <tr>
                                         <td>{{ emocion.emocion }}</td>
                                         <td>{{ emocion.cantidad }}</td>
                                         <td>{{ "%.1f"|format(emocion.porcentaje) }}%</td>
                                     </tr>
+
                                 {% endfor %}
+
                             </tbody>
+
                         </table>
+
                     </div>
+
                 {% endif %}
+
             </section>
+
         {% endfor %}
+
     {% else %}
+
         <section class="vacio">
-            <h2>no hay sesiones registradas</h2>
-            <p>Cuando realices un análisis que se guarde como sesión, aparecen aquí.</p>
-            <a class="boton" href="/camara">Comenzar detección</a>
+
+            <h2>📭 No hay sesiones registradas</h2>
+
+            <p>
+                Cuando realices un análisis que se guarde como sesión,
+                aparecerá aquí.
+            </p>
+
+            <a class="boton" href="/camara">
+                📷 Comenzar detección
+            </a>
+
         </section>
+
     {% endif %}
+
 </main>
+
 </body>
 </html>
-
