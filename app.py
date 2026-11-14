@@ -28,7 +28,8 @@ import json
 import gc
 import io
 from openpyxl import Workbook
-
+from openpyxl.chart import BarChart, Reference
+from openpyxl.styles import Font, PatternFill, Alignment
 
 # ==========================================================
 # CONFIGURACIÓN DE LOGGING
@@ -169,6 +170,33 @@ def fecha_hora_colombia():
     return datetime.now(
         ZoneInfo("America/Bogota")
     ).strftime("%Y-%m-%d %H:%M:%S")
+
+def convertir_a_hora_colombia(valor):
+    """
+    Convierte una fecha UTC de SQLite a hora de Colombia.
+    No modifica el valor almacenado en la base de datos.
+    """
+    if not valor:
+        return ""
+
+    try:
+        fecha = datetime.fromisoformat(str(valor))
+
+        if fecha.tzinfo is None:
+            fecha = fecha.replace(tzinfo=ZoneInfo("UTC"))
+
+        fecha = fecha.astimezone(ZoneInfo("America/Bogota"))
+
+        resultado = fecha.strftime("%d/%m/%Y - %I:%M:%S %p")
+
+        return (
+            resultado
+            .replace("AM", "a. m.")
+            .replace("PM", "p. m.")
+        )
+
+    except (ValueError, TypeError):
+        return str(valor)
 
 # ==========================================================
 # INICIALIZAR BASE DE DATOS
@@ -2936,11 +2964,16 @@ def historial_tiempo():
 
             historial.append({
                 "id": fila["id"],
-                "fecha_inicio": fila["fecha_inicio"],
-                "fecha_fin": fila["fecha_fin"],
-                "estado": fila["estado"],
-                "estadisticas": estadisticas
-            })
+                "fecha_inicio": convertir_a_hora_colombia(
+                    fila["fecha_inicio"]
+                    ),
+                    "fecha_fin": convertir_a_hora_colombia(
+                    fila["fecha_fin"]
+                     ),
+                     "fecha_inicio_original": fila["fecha_inicio"],
+                     "estado": fila["estado"],
+                     "estadisticas": estadisticas
+                     })
 
                     # VISTA DIARIA O MENSUAL
         vista = request.args.get("vista", "diario").lower()
@@ -2958,8 +2991,9 @@ def historial_tiempo():
 
         for item in historial:
 
-            fecha_texto = str(item["fecha_inicio"] or "")
-
+            fecha_texto = str(
+                item["fecha_inicio_original"] or ""
+                )
             try:
                 fecha = datetime.fromisoformat(fecha_texto)
             except (ValueError, TypeError):
@@ -3092,8 +3126,10 @@ def limpiar_historial():
 # EXPORTAR HISTORIAL DE ANALISIS POR TIEMPO A EXCEL
 # ==========================================================
 
+
 @app.route("/historial-tiempo/exportar-excel")
 def exportar_historial_tiempo_excel():
+
     if not usuario_autenticado():
         return redirect("/login")
 
@@ -3112,6 +3148,9 @@ def exportar_historial_tiempo_excel():
                 WHERE usuario_id = ?
                 ORDER BY fecha_inicio DESC, id DESC
             """, (usuario_id,)).fetchall()
+
+            parametros_usuario = (usuario_id, usuario)
+
         else:
             filas = conn.execute("""
                 SELECT *
@@ -3120,37 +3159,56 @@ def exportar_historial_tiempo_excel():
                 ORDER BY fecha_inicio DESC, id DESC
             """, (usuario,)).fetchall()
 
+            parametros_usuario = (usuario_id, usuario)
+
         libro = Workbook()
 
+        emociones = [
+            "Enojo",
+            "Felicidad",
+            "Neutral",
+            "Tristeza"
+        ]
+
+        # ==================================================
         # HOJA 1: RESUMEN DE SESIONES
+        # ==================================================
+
         resumen = libro.active
         resumen.title = "Resumen de sesiones"
 
         resumen.append([
-            "ID de sesi?n",
-            "Fecha de inicio",
-            "Fecha de finalizaci?n",
-            "Estado",
-            "Duraci?n (segundos)",
-            "Total de detecciones",
-            "Emoci?n principal",
-            "Confianza promedio (%)",
-            "Totales por emoci?n"
+        "ID de sesión",
+        "Fecha de inicio",
+        "Fecha de finalización",
+        "Estado",
+        "Duración (segundos)",
+        "Total de detecciones",
+        "Emoción principal",
+        "Confianza promedio (%)",
+        "Totales por emoción"
         ])
 
+        # ==================================================
         # HOJA 2: DETALLE POR MINUTO
+        # ==================================================
+
         detalle = libro.create_sheet("Detalle por minuto")
 
         detalle.append([
-            "ID de sesi?n",
+            "ID de sesión",
             "Fecha de inicio",
-            "Minuto",
-            "Total de detecciones del minuto",
-            "Emoci?n",
-            "Cantidad"
+            "Fecha de finalización",
+            "Estado",
+            "Duración (segundos)",
+            "Total de detecciones",
+            "Emoción principal",
+            "Confianza promedio (%)",
+            "Totales por emoción"
         ])
 
         for fila in filas:
+
             estadisticas = calcular_estadisticas_sesion(
                 conn, fila
             )
@@ -3177,53 +3235,357 @@ def exportar_historial_tiempo_excel():
             ])
 
             for minuto in estadisticas["por_minuto"]:
-                emociones_minuto = minuto["emociones"]
 
-                if emociones_minuto:
-                    for emocion, cantidad in emociones_minuto.items():
-                        detalle.append([
-                            fila["id"],
-                            fila["fecha_inicio"],
-                            minuto["minuto"],
-                            minuto["total"],
-                            emocion,
-                            cantidad
-                        ])
-                else:
+                for emocion, cantidad in minuto["emociones"].items():
+
                     detalle.append([
                         fila["id"],
                         fila["fecha_inicio"],
                         minuto["minuto"],
                         minuto["total"],
-                        "Sin clasificar",
-                        0
+                        emocion,
+                        cantidad
                     ])
 
-        # Dar formato a las dos hojas.
-        for hoja in (resumen, detalle):
-            hoja.freeze_panes = "A2"
-            hoja.auto_filter.ref = hoja.dimensions
+        # ==================================================
+        # CONSULTAR EMOCIONES REALES DEL USUARIO
+        # ==================================================
 
-            for celda in hoja[1]:
-                celda.font = celda.font.copy(bold=True, color="FFFFFF")
-                celda.fill = celda.fill.copy(
-                    fill_type="solid",
-                    fgColor="49366F"
-                )
+        zona = ZoneInfo("America/Bogota")
+        ahora = datetime.now(zona)
 
-            for columna in hoja.columns:
-                letra = columna[0].column_letter
-                ancho = max(
-                    len(str(celda.value or ""))
-                    for celda in columna
-                )
-                hoja.column_dimensions[letra].width = min(
-                    max(ancho + 3, 14),
-                    45
-                )
+        inicio_semana = (
+            ahora - timedelta(days=ahora.weekday())
+        ).replace(
+            hour=0, minute=0, second=0, microsecond=0
+        )
+
+        fin_semana = inicio_semana + timedelta(days=7)
+
+        inicio_mes = ahora.replace(
+            day=1, hour=0, minute=0,
+            second=0, microsecond=0
+        )
+
+        if ahora.month == 12:
+            fin_mes = inicio_mes.replace(
+                year=ahora.year + 1,
+                month=1
+            )
+        else:
+            fin_mes = inicio_mes.replace(
+                month=ahora.month + 1
+            )
+
+        inicio_semana_txt = inicio_semana.strftime(
+            "%Y-%m-%d %H:%M:%S"
+        )
+
+        fin_semana_txt = fin_semana.strftime(
+            "%Y-%m-%d %H:%M:%S"
+        )
+
+        inicio_mes_txt = inicio_mes.strftime(
+            "%Y-%m-%d %H:%M:%S"
+        )
+
+        fin_mes_txt = fin_mes.strftime(
+            "%Y-%m-%d %H:%M:%S"
+        )
+
+        def consultar_emociones(inicio, fin):
+
+            filas_emociones = conn.execute("""
+                SELECT
+                    substr(
+                        COALESCE(
+                            NULLIF(fecha_registro, ''),
+                            NULLIF(fecha, '')
+                        ),
+                        1,
+                        10
+                    ) AS dia,
+                    emocion,
+                    COUNT(*) AS cantidad
+                FROM emociones
+                WHERE
+                    (usuario_id = ? OR usuario = ?)
+                    AND COALESCE(
+                        NULLIF(fecha_registro, ''),
+                        NULLIF(fecha, '')
+                    ) >= ?
+                    AND COALESCE(
+                        NULLIF(fecha_registro, ''),
+                        NULLIF(fecha, '')
+                    ) < ?
+                GROUP BY dia, emocion
+            """, (
+                usuario_id,
+                usuario,
+                inicio,
+                fin
+            )).fetchall()
+
+            resultado = {}
+
+            for fila in filas_emociones:
+
+                dia = fila["dia"]
+                emocion = fila["emocion"]
+
+                if dia not in resultado:
+                    resultado[dia] = {
+                        nombre: 0 for nombre in emociones
+                    }
+
+                if emocion in resultado[dia]:
+                    resultado[dia][emocion] += fila["cantidad"]
+
+            return resultado
+
+        datos_semana = consultar_emociones(
+            inicio_semana_txt,
+            fin_semana_txt
+        )
+
+        datos_mes = consultar_emociones(
+            inicio_mes_txt,
+            fin_mes_txt
+        )
+
+        # ==================================================
+        # HOJA 3: RESUMEN SEMANAL
+        # ==================================================
+
+        semanal = libro.create_sheet("Resumen semanal")
+
+        semanal.append([
+            "Día",
+            "Fecha",
+            "Enojo",
+            "Felicidad",
+            "Neutral",
+            "Tristeza",
+            "Total"
+        ])
+
+        nombres_dias = [
+            "Lunes", "Martes", "Miércoles",
+            "Jueves", "Viernes", "Sábado", "Domingo"
+        ]
+
+        for numero in range(7):
+
+            fecha_dia = inicio_semana + timedelta(
+                days=numero
+            )
+
+            clave = fecha_dia.strftime("%Y-%m-%d")
+
+            conteos = datos_semana.get(
+                clave,
+                {emocion: 0 for emocion in emociones}
+            )
+
+            total = sum(conteos.values())
+
+            semanal.append([
+                nombres_dias[numero],
+                clave,
+                conteos["Enojo"],
+                conteos["Felicidad"],
+                conteos["Neutral"],
+                conteos["Tristeza"],
+                total
+            ])
+
+        # ==================================================
+        # HOJA 4: RESUMEN MENSUAL
+        # ==================================================
+
+        mensual = libro.create_sheet("Resumen mensual")
+
+        mensual.append([
+            "Fecha",
+            "Enojo",
+            "Felicidad",
+            "Neutral",
+            "Tristeza",
+            "Total"
+        ])
+
+        dia_actual = inicio_mes
+
+        while dia_actual < fin_mes:
+
+            clave = dia_actual.strftime("%Y-%m-%d")
+
+            conteos = datos_mes.get(
+                clave,
+                {emocion: 0 for emocion in emociones}
+            )
+
+            mensual.append([
+                clave,
+                conteos["Enojo"],
+                conteos["Felicidad"],
+                conteos["Neutral"],
+                conteos["Tristeza"],
+                sum(conteos.values())
+            ])
+
+            dia_actual += timedelta(days=1)
+
+        # ==================================================
+        # GRÁFICA SEMANAL
+        # ==================================================
+
+        grafica_semanal = BarChart()
+
+        grafica_semanal.type = "col"
+        grafica_semanal.style = 10
+        grafica_semanal.title = "Detecciones por emoción - Semana"
+        grafica_semanal.y_axis.title = "Cantidad"
+        grafica_semanal.x_axis.title = "Días"
+        grafica_semanal.height = 10
+        grafica_semanal.width = 22
+        grafica_semanal.grouping = "stacked"
+        grafica_semanal.overlap = 100
+
+        datos = Reference(
+            semanal,
+            min_col=3,
+            max_col=6,
+            min_row=1,
+            max_row=8
+        )
+
+        categorias = Reference(
+            semanal,
+            min_col=1,
+            min_row=2,
+            max_row=8
+        )
+
+        grafica_semanal.add_data(
+            datos,
+            titles_from_data=True
+        )
+
+        grafica_semanal.set_categories(categorias)
+
+        hoja_grafica_semana = libro.create_sheet(
+            "Gráfica semanal"
+        )
+
+        hoja_grafica_semana.add_chart(
+            grafica_semanal,
+            "A1"
+        )
+
+        # ==================================================
+        # GRÁFICA MENSUAL
+        # ==================================================
+
+        grafica_mensual = BarChart()
+
+        grafica_mensual.type = "col"
+        grafica_mensual.style = 10
+        grafica_mensual.title = "Detecciones por emoción - Mes"
+        grafica_mensual.y_axis.title = "Cantidad"
+        grafica_mensual.x_axis.title = "Días del mes"
+        grafica_mensual.height = 12
+        grafica_mensual.width = 25
+        grafica_mensual.grouping = "stacked"
+        grafica_mensual.overlap = 100
+
+        datos = Reference(
+            mensual,
+            min_col=2,
+            max_col=5,
+            min_row=1,
+            max_row=mensual.max_row
+        )
+
+        categorias = Reference(
+            mensual,
+            min_col=1,
+            min_row=2,
+            max_row=mensual.max_row
+        )
+
+        grafica_mensual.add_data(
+            datos,
+            titles_from_data=True
+        )
+
+        grafica_mensual.set_categories(categorias)
+
+        hoja_grafica_mes = libro.create_sheet(
+            "Gráfica mensual"
+        )
+
+        hoja_grafica_mes.add_chart(
+            grafica_mensual,
+            "A1"
+        )
+
+        # ==================================================
+        # FORMATO DE TODAS LAS HOJAS DE DATOS
+        # ==================================================
+
+        for hoja in libro.worksheets:
+
+            if hoja.max_row > 0 and hoja.max_column > 0:
+
+                hoja.freeze_panes = "A2"
+
+                for celda in hoja[1]:
+
+                    celda.font = Font(
+                        bold=True,
+                        color="FFFFFF"
+                    )
+
+                    celda.fill = PatternFill(
+                        fill_type="solid",
+                        fgColor="49366F"
+                    )
+
+                    celda.alignment = Alignment(
+                        horizontal="center"
+                    )
+
+                if hoja.max_row > 1:
+
+                    hoja.auto_filter.ref = hoja.dimensions
+
+                for columna in hoja.columns:
+
+                    letra = columna[0].column_letter
+
+                    ancho = max(
+                        len(str(celda.value or ""))
+                        for celda in columna
+                        if celda.data_type != "f"
+                    ) if any(
+                        celda.data_type != "f"
+                        for celda in columna
+                    ) else 14
+
+                    hoja.column_dimensions[letra].width = min(
+                        max(ancho + 3, 14),
+                        45
+                    )
+
+        # ==================================================
+        # GUARDAR EXCEL
+        # ==================================================
 
         salida = io.BytesIO()
+
         libro.save(salida)
+
         salida.seek(0)
 
         return send_file(
@@ -3234,14 +3596,15 @@ def exportar_historial_tiempo_excel():
         )
 
     except Exception:
+
         app.logger.exception(
             "Error al exportar el historial por tiempo a Excel"
         )
+
         return "Error al generar el archivo Excel.", 500
 
     finally:
         conn.close()
-
 
 if __name__ == "__main__":
 
