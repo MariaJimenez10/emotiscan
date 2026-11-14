@@ -16,6 +16,17 @@
         * {
             box-sizing: border-box;
         }
+        .boton-limpiar {
+    background: #dc3545;
+    color: white;
+    border: 1px solid #dc3545;
+    cursor: pointer;
+}
+
+.boton-limpiar:hover {
+    background: #b02a37;
+    border-color: #b02a37;
+}
 
         :root {
             --morado: #7665e9;
@@ -450,19 +461,29 @@
             El historial utiliza las sesiones y detecciones guardadas.
             No inicia la cámara ni genera análisis nuevos.
         </p>
-
         <div class="acciones">
-            <a class="boton" href="/inicio">🏠 Volver al inicio</a>
 
-            <a class="boton secundario" href="/historial-tiempo/exportar-excel">
-                &#128229; Exportar a Excel
-            </a>
+    <a class="boton" href="/inicio">
+        🏠 Volver al inicio
+    </a>
 
-            <a class="boton secundario" href="/historial-tiempo">
-                Ver historial de emociones
-            </a>
-        </div>
+    <a class="boton secundario" href="/historial-tiempo/exportar-excel">
+        📥 Exportar a Excel
+    </a>
 
+    <a class="boton secundario" href="/historial-tiempo">
+        Ver historial de emociones
+    </a>
+
+    <button
+        type="button"
+        id="btnLimpiarHistorial"
+        class="boton boton-limpiar"
+        onclick="limpiarHistorial()">
+        🗑️ Limpiar historial
+    </button>
+
+</div>
     </section>
 
     {% if historial %}
@@ -625,6 +646,55 @@
     {% endif %}
 
 </main>
+<script>
+async function limpiarHistorial() {
+
+    const confirmar = confirm(
+        "¿Estás segura de que deseas limpiar tu historial?\n\n" +
+        "Se eliminarán todas tus emociones registradas, sesiones y estadísticas.\n\n" +
+        "Esta acción no se puede deshacer."
+    );
+
+    if (!confirmar) {
+        return;
+    }
+
+    const boton = document.getElementById("btnLimpiarHistorial");
+
+    try {
+
+        boton.disabled = true;
+        boton.textContent = "Limpiando...";
+
+        const respuesta = await fetch("/historial/limpiar", {
+            method: "POST"
+        });
+
+        const resultado = await respuesta.json();
+
+        if (!respuesta.ok || !resultado.success) {
+            throw new Error(
+                resultado.error || "No se pudo limpiar el historial."
+            );
+        }
+
+        alert("Tu historial se limpió correctamente.");
+
+        window.location.reload();
+
+    } catch (error) {
+
+        alert(error.message);
+
+        boton.disabled = false;
+        boton.textContent = "🗑️ Limpiar historial";
+    }
+}
+</script>
+
+
+
+
 
 </body>
 </html>

@@ -14,7 +14,7 @@ from werkzeug.security import (
     check_password_hash
 )
 
-from datetime import datetime
+from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 from flask_cors import CORS
 
@@ -2263,6 +2263,285 @@ def historial():
             conn.close()
 
 # ==========================================================
+# ESTADÍSTICAS SEMANALES Y MENSUALES DEL DASHBOARD
+# ==========================================================
+
+@app.route("/dashboard/estadisticas-periodo")
+def estadisticas_periodo_dashboard():
+
+    if not usuario_autenticado():
+        return jsonify({
+            "success": False,
+            "error": "Debes iniciar sesión."
+        }), 401
+
+    conn = None
+
+    try:
+        zona_colombia = ZoneInfo("America/Bogota")
+        ahora = datetime.now(zona_colombia)
+
+        # Semana actual: lunes a domingo
+        inicio_semana = (
+            ahora - timedelta(days=ahora.weekday())
+        ).replace(
+            hour=0, minute=0, second=0, microsecond=0
+        )
+
+        fin_semana = inicio_semana + timedelta(days=7)
+
+        # Mes actual
+        inicio_mes = ahora.replace(
+            day=1, hour=0, minute=0,
+            second=0, microsecond=0
+        )
+
+        if ahora.month == 12:
+            fin_mes = inicio_mes.replace(
+                year=ahora.year + 1,
+                month=1
+            )
+        else:
+            fin_mes = inicio_mes.replace(
+                month=ahora.month + 1
+            )
+
+        # Las fechas se comparan como texto ISO local:
+        # YYYY-MM-DD HH:MM:SS
+        inicio_semana_txt = inicio_semana.strftime(
+            "%Y-%m-%d %H:%M:%S"
+        )
+        fin_semana_txt = fin_semana.strftime(
+            "%Y-%m-%d %H:%M:%S"
+        )
+        inicio_mes_txt = inicio_mes.strftime(
+            "%Y-%m-%d %H:%M:%S"
+        )
+        fin_mes_txt = fin_mes.strftime(
+            "%Y-%m-%d %H:%M:%S"
+        )
+
+        usuario_id = session.get("usuario_id")
+        usuario = (
+            session.get("user")
+            or session.get("usuario")
+            or session.get("usuario_nombre")
+        )
+
+        if not usuario_id and not usuario:
+            return jsonify({
+                "success": False,
+                "error": "No se pudo identificar al usuario."
+            }), 401
+
+        conn = get_db_connection()
+
+        emociones = [
+            "Enojo",
+            "Felicidad",
+            "Neutral",
+            "Tristeza"
+        ]
+
+        def consultar_periodo(inicio, fin):
+
+            filas = conn.execute("""
+                SELECT
+                    substr(
+                        COALESCE(
+                            NULLIF(fecha_registro, ''),
+                            NULLIF(fecha, '')
+                        ),
+                        1,
+                        10
+                    ) AS dia,
+                    emocion,
+                    COUNT(*) AS cantidad
+                FROM emociones
+                WHERE
+                    (usuario_id = ? OR usuario = ?)
+                    AND COALESCE(
+                        NULLIF(fecha_registro, ''),
+                        NULLIF(fecha, '')
+                    ) >= ?
+                    AND COALESCE(
+                        NULLIF(fecha_registro, ''),
+                        NULLIF(fecha, '')
+                    ) < ?
+                GROUP BY dia, emocion
+                ORDER BY dia
+            """, (
+                usuario_id,
+                usuario,
+                inicio,
+                fin
+            )).fetchall()
+
+            resultado = {}
+
+            for fila in filas:
+                dia = fila["dia"]
+                emocion = fila["emocion"]
+                cantidad = fila["cantidad"]
+
+                if dia not in resultado:
+                    resultado[dia] = {
+                        nombre: 0 for nombre in emociones
+                    }
+
+                if emocion in resultado[dia]:
+                    resultado[dia][emocion] += cantidad
+
+            return resultado
+
+        datos_semana = consultar_periodo(
+            inicio_semana_txt,
+            fin_semana_txt
+        )
+
+        datos_mes = consultar_periodo(
+            inicio_mes_txt,
+            fin_mes_txt
+        )
+
+        nombres_dias = [
+            "Lunes", "Martes", "Miércoles",
+            "Jueves", "Viernes", "Sábado", "Domingo"
+        ]
+
+        etiquetas_semana = []
+        totales_semana = []
+        distribucion_semana = {
+            emocion: [] for emocion in emociones
+        }
+
+        for numero_dia in range(7):
+            fecha_dia = inicio_semana + timedelta(
+                days=numero_dia
+            )
+
+            clave = fecha_dia.strftime("%Y-%m-%d")
+            conteos = datos_semana.get(
+                clave,
+                {emocion: 0 for emocion in emociones}
+            )
+
+            etiquetas_semana.append(
+                f"{nombres_dias[numero_dia]} "
+                f"{fecha_dia.strftime('%d/%m')}"
+            )
+
+            total_dia = sum(conteos.values())
+            totales_semana.append(total_dia)
+
+            for emocion in emociones:
+                distribucion_semana[emocion].append(
+                    conteos[emocion]
+                )
+
+        # Días del mes actual
+        etiquetas_mes = []
+        totales_mes = []
+        distribucion_mes = {
+            emocion: [] for emocion in emociones
+        }
+
+        dia_actual = inicio_mes
+
+        while dia_actual < fin_mes:
+            clave = dia_actual.strftime("%Y-%m-%d")
+
+            conteos = datos_mes.get(
+                clave,
+                {emocion: 0 for emocion in emociones}
+            )
+
+            etiquetas_mes.append(
+                dia_actual.strftime("%d")
+            )
+
+            totales_mes.append(
+                sum(conteos.values())
+            )
+
+            for emocion in emociones:
+                distribucion_mes[emocion].append(
+                    conteos[emocion]
+                )
+
+            dia_actual += timedelta(days=1)
+
+        total_semana = sum(totales_semana)
+        total_mes = sum(totales_mes)
+
+        conteo_general_mes = {
+            emocion: sum(distribucion_mes[emocion])
+            for emocion in emociones
+        }
+
+        emocion_principal_mes = (
+            max(
+                conteo_general_mes,
+                key=conteo_general_mes.get
+            )
+            if total_mes else "Sin detecciones"
+        )
+
+        emocion_principal_semana = "Sin detecciones"
+
+        if total_semana:
+            conteo_general_semana = {
+                emocion: sum(distribucion_semana[emocion])
+                for emocion in emociones
+            }
+
+            emocion_principal_semana = max(
+                conteo_general_semana,
+                key=conteo_general_semana.get
+            )
+
+        return jsonify({
+            "success": True,
+            "zona_horaria": "America/Bogota",
+            "fecha_actualizacion": ahora.strftime(
+                "%d/%m/%Y %I:%M:%S %p"
+            ),
+            "semana": {
+                "periodo": (
+                    f"{inicio_semana.strftime('%d/%m/%Y')} - "
+                    f"{(fin_semana - timedelta(days=1)).strftime('%d/%m/%Y')}"
+                ),
+                "total": total_semana,
+                "principal": emocion_principal_semana,
+                "etiquetas": etiquetas_semana,
+                "totales": totales_semana,
+                "emociones": distribucion_semana
+            },
+            "mes": {
+                "periodo": inicio_mes.strftime("%B de %Y"),
+                "total": total_mes,
+                "principal": emocion_principal_mes,
+                "etiquetas": etiquetas_mes,
+                "totales": totales_mes,
+                "emociones": distribucion_mes
+            }
+        })
+
+    except Exception:
+        logger.exception(
+            "Error al consultar estadísticas semanales y mensuales"
+        )
+
+        return jsonify({
+            "success": False,
+            "error": "No se pudieron cargar las estadísticas."
+        }), 500
+
+    finally:
+        if conn:
+            conn.close()
+
+# ==========================================================
 # DASHBOARD
 # ==========================================================
 
@@ -2663,15 +2942,74 @@ def historial_tiempo():
                 "estadisticas": estadisticas
             })
 
+                    # VISTA DIARIA O MENSUAL
+        vista = request.args.get("vista", "diario").lower()
+
+        if vista not in ("diario", "mensual"):
+            vista = "diario"
+
+        nombres_meses = [
+            "Enero", "Febrero", "Marzo", "Abril",
+            "Mayo", "Junio", "Julio", "Agosto",
+            "Septiembre", "Octubre", "Noviembre", "Diciembre"
+        ]
+
+        grupos = {}
+
+        for item in historial:
+
+            fecha_texto = str(item["fecha_inicio"] or "")
+
+            try:
+                fecha = datetime.fromisoformat(fecha_texto)
+            except (ValueError, TypeError):
+                fecha = None
+
+            if fecha:
+                if vista == "mensual":
+                    clave = fecha.strftime("%Y-%m")
+                    etiqueta = (
+                        f"{nombres_meses[fecha.month - 1]} "
+                        f"{fecha.year}"
+                    )
+                else:
+                    clave = fecha.strftime("%Y-%m-%d")
+                    etiqueta = fecha.strftime("%d/%m/%Y")
+            else:
+                clave = "sin_fecha"
+                etiqueta = "Sin fecha registrada"
+
+            if clave not in grupos:
+                grupos[clave] = {
+                    "periodo": etiqueta,
+                    "sesiones": [],
+                    "total_sesiones": 0,
+                    "total_detecciones": 0,
+                    "duracion_segundos": 0
+                }
+
+            datos = item["estadisticas"]
+
+            grupos[clave]["sesiones"].append(item)
+            grupos[clave]["total_sesiones"] += 1
+            grupos[clave]["total_detecciones"] += (
+                datos["total_detecciones"]
+            )
+            grupos[clave]["duracion_segundos"] += (
+                datos["duracion_segundos"]
+            )
+
+        grupos_historial = list(grupos.values())
         nombre = (
             session.get("usuario_nombre")
             or usuario
             or "Usuario"
         )
-
         return render_template(
             "historial_tiempo.html",
             historial=historial,
+            grupos_historial=grupos_historial,
+            vista=vista,
             nombre=nombre
         )
 

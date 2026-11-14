@@ -9,16 +9,13 @@
 
     <title>EmotiScan AI | Dashboard</title>
 
-    <link rel="icon"
-          type="image/x-icon"
-          href="{{ url_for('static', filename='favicon.ico') }}">
+    <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='favicon.ico') }}">
 
     <!-- CHART.JS -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
     <!-- FUENTE -->
     <style>
-
         @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
 
         /* =====================================================
@@ -41,24 +38,18 @@
             overflow-x: hidden;
 
             background:
-                radial-gradient(
-                    circle at top left,
+                radial-gradient(circle at top left,
                     #6d5dfc 0%,
-                    transparent 35%
-                ),
+                    transparent 35%),
 
-                radial-gradient(
-                    circle at bottom right,
+                radial-gradient(circle at bottom right,
                     #00d4ff 0%,
-                    transparent 35%
-                ),
+                    transparent 35%),
 
-                linear-gradient(
-                    135deg,
+                linear-gradient(135deg,
                     #2b1055,
                     #3b82f6,
-                    #06b6d4
-                );
+                    #06b6d4);
 
             background-size: 200% 200%;
 
@@ -100,12 +91,10 @@
             -webkit-backdrop-filter: blur(25px);
 
             border-right:
-                1px solid
-                rgba(255, 255, 255, 0.2);
+                1px solid rgba(255, 255, 255, 0.2);
 
             box-shadow:
-                8px 0 30px
-                rgba(0, 0, 0, 0.20);
+                8px 0 30px rgba(0, 0, 0, 0.20);
 
             position: relative;
 
@@ -177,8 +166,7 @@
             backdrop-filter: blur(15px);
 
             box-shadow:
-                0 5px 20px
-                rgba(0, 0, 0, 0.10);
+                0 5px 20px rgba(0, 0, 0, 0.10);
 
             text-align: left;
         }
@@ -191,8 +179,7 @@
                 rgba(255, 255, 255, 0.30);
 
             box-shadow:
-                0 10px 25px
-                rgba(0, 0, 0, 0.25);
+                0 10px 25px rgba(0, 0, 0, 0.25);
         }
 
         .sidebar button.active-menu {
@@ -201,8 +188,101 @@
                 rgba(255, 255, 255, 0.32);
 
             box-shadow:
-                0 8px 25px
-                rgba(0, 0, 0, 0.25);
+                0 8px 25px rgba(0, 0, 0, 0.25);
+        }
+
+        /* MENÚ DESPLEGABLE DE ESTADÍSTICAS */
+
+        .menu-estadisticas {
+            width: 100%;
+            margin-bottom: 15px;
+        }
+
+        .menu-toggle {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 0 !important;
+        }
+
+        #flechaEstadisticas {
+            font-size: 20px;
+            transition: transform 0.3s ease;
+        }
+
+        .menu-toggle.abierto #flechaEstadisticas {
+            transform: rotate(180deg);
+        }
+
+        .submenu-estadisticas {
+            display: none;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 10px;
+            padding-left: 12px;
+        }
+
+        .submenu-estadisticas.abierto {
+            display: flex;
+        }
+
+        .submenu-estadisticas button {
+            width: 100%;
+            padding: 12px 14px;
+            margin-bottom: 0;
+            border-radius: 12px;
+            font-size: 13px;
+            background: rgba(255, 255, 255, 0.09);
+            border-left: 3px solid rgba(255, 255, 255, 0.55);
+        }
+
+        .submenu-estadisticas button:hover {
+            transform: translateX(5px);
+            background: rgba(255, 255, 255, 0.25);
+        }
+
+        /* RESUMEN DE ESTADÍSTICAS */
+
+        .stats-summary {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .stats-box {
+            padding: 20px;
+            border-radius: 18px;
+            background: rgba(255, 255, 255, 0.13);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+        }
+
+        .stats-box p {
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.75);
+            margin-bottom: 8px;
+        }
+
+        .stats-box h3 {
+            font-size: 23px;
+            color: white;
+        }
+
+        .stats-updated {
+            margin-top: 15px;
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.75);
+        }
+
+        .stats-updated.error {
+            color: #fecaca;
+            font-weight: 500;
+        }
+
+        @media(max-width:768px) {
+            .stats-summary {
+                grid-template-columns: 1fr;
+            }
         }
 
         .logout {
@@ -265,7 +345,7 @@
             margin-top: 5px;
 
             color:
-                rgba(255,255,255,0.75);
+                rgba(255, 255, 255, 0.75);
 
             font-size: 14px;
         }
@@ -277,11 +357,10 @@
             border-radius: 30px;
 
             background:
-                rgba(255,255,255,0.15);
+                rgba(255, 255, 255, 0.15);
 
             border:
-                1px solid
-                rgba(255,255,255,0.20);
+                1px solid rgba(255, 255, 255, 0.20);
 
             backdrop-filter: blur(15px);
         }
@@ -313,7 +392,7 @@
         .card {
 
             background:
-                rgba(255,255,255,0.15);
+                rgba(255, 255, 255, 0.15);
 
             backdrop-filter: blur(30px);
 
@@ -322,16 +401,14 @@
             border-radius: 30px;
 
             border:
-                1px solid
-                rgba(255,255,255,0.20);
+                1px solid rgba(255, 255, 255, 0.20);
 
             padding: 30px;
 
             color: white;
 
             box-shadow:
-                0 20px 50px
-                rgba(0,0,0,0.25);
+                0 20px 50px rgba(0, 0, 0, 0.25);
         }
 
         .card-title {
@@ -344,7 +421,7 @@
         .card-description {
 
             color:
-                rgba(255,255,255,0.75);
+                rgba(255, 255, 255, 0.75);
 
             font-size: 14px;
 
@@ -360,8 +437,7 @@
             display: grid;
 
             grid-template-columns:
-                1.35fr
-                0.85fr;
+                1.35fr 0.85fr;
 
             gap: 25px;
         }
@@ -373,7 +449,7 @@
         .camera-card {
 
             background:
-                rgba(0,0,0,0.20);
+                rgba(0, 0, 0, 0.20);
 
             border-radius: 22px;
 
@@ -395,8 +471,7 @@
             position: relative;
 
             border:
-                2px solid
-                rgba(255,255,255,0.20);
+                2px solid rgba(255, 255, 255, 0.20);
         }
 
         #video {
@@ -425,7 +500,7 @@
             border-radius: 20px;
 
             background:
-                rgba(0,0,0,0.55);
+                rgba(0, 0, 0, 0.55);
 
             color: white;
 
@@ -490,8 +565,7 @@
                 translateY(-3px);
 
             box-shadow:
-                0 8px 20px
-                rgba(0,0,0,0.20);
+                0 8px 20px rgba(0, 0, 0, 0.20);
         }
 
         .btn:disabled {
@@ -506,31 +580,25 @@
         .btn-analizar {
 
             background:
-                linear-gradient(
-                    135deg,
+                linear-gradient(135deg,
                     #7c3aed,
-                    #6366f1
-                );
+                    #6366f1);
         }
 
         .btn-auto {
 
             background:
-                linear-gradient(
-                    135deg,
+                linear-gradient(135deg,
                     #059669,
-                    #10b981
-                );
+                    #10b981);
         }
 
         .btn-detener {
 
             background:
-                linear-gradient(
-                    135deg,
+                linear-gradient(135deg,
                     #dc2626,
-                    #ef4444
-                );
+                    #ef4444);
         }
 
         /* =====================================================
@@ -555,7 +623,7 @@
             font-size: 17px;
 
             color:
-                rgba(255,255,255,0.75);
+                rgba(255, 255, 255, 0.75);
 
             margin-bottom: 15px;
         }
@@ -607,7 +675,7 @@
             border-radius: 20px;
 
             background:
-                rgba(255,255,255,0.15);
+                rgba(255, 255, 255, 0.15);
 
             font-size: 13px;
 
@@ -617,11 +685,10 @@
         .consejo-box {
 
             background:
-                rgba(255,255,255,0.12);
+                rgba(255, 255, 255, 0.12);
 
             border:
-                1px solid
-                rgba(255,255,255,0.15);
+                1px solid rgba(255, 255, 255, 0.15);
 
             border-radius: 18px;
 
@@ -646,7 +713,7 @@
             line-height: 1.7;
 
             color:
-                rgba(255,255,255,0.85);
+                rgba(255, 255, 255, 0.85);
         }
 
         #estado {
@@ -654,7 +721,7 @@
             font-size: 12px;
 
             color:
-                rgba(255,255,255,0.65);
+                rgba(255, 255, 255, 0.65);
 
             margin-top: 20px;
         }
@@ -666,7 +733,7 @@
         .chart-container {
 
             background:
-                rgba(255,255,255,0.95);
+                rgba(255, 255, 255, 0.95);
 
             border-radius: 20px;
 
@@ -759,11 +826,10 @@
         ::-webkit-scrollbar-thumb {
 
             background:
-                rgba(255,255,255,0.50);
+                rgba(255, 255, 255, 0.50);
 
             border-radius: 20px;
         }
-
     </style>
 
 </head>
@@ -792,35 +858,50 @@
         </div>
 
 
-        <button
-            id="btnAnalizar"
-            class="active-menu"
-            onclick="mostrar('analizar', this)">
+        <button id="btnAnalizar" class="active-menu" onclick="mostrar('analizar', this)">
 
             🧠 &nbsp; Analizar emoción
 
         </button>
 
 
-        <button
-            onclick="mostrar('grafica', this)">
+        <button onclick="mostrar('grafica', this)">
 
             📊 &nbsp; Gráficas
 
         </button>
 
+        <!-- MENÚ DESPLEGABLE DE ESTADÍSTICAS -->
+        <div class="menu-estadisticas">
 
-        <button
-            onclick="mostrar('semana', this)">
+            <button type="button" id="btnMenuEstadisticas" class="menu-toggle" onclick="toggleEstadisticas()"
+                aria-expanded="false">
 
-            📅 &nbsp; Emoción por semana
+                📈 &nbsp; Estadísticas
+                <span id="flechaEstadisticas">⌄</span>
 
-        </button>
+            </button>
+
+            <div id="submenuEstadisticas" class="submenu-estadisticas">
+
+                <button type="button" onclick="mostrarEstadistica('semana', this)">
+
+                    📅 &nbsp; Semanales
+
+                </button>
+
+                <button type="button" onclick="mostrarEstadistica('mes', this)">
+
+                    🗓️ &nbsp; Mensuales
+
+                </button>
+
+            </div>
+
+        </div>
 
 
-        <button
-            class="logout"
-            onclick="cerrarSesion()">
+        <button class="logout" onclick="cerrarSesion()">
 
             🚪 &nbsp; Cerrar sesión
 
@@ -866,9 +947,7 @@
              ANALIZAR
         ================================================== -->
 
-        <section
-            id="analizar"
-            class="section active">
+        <section id="analizar" class="section active">
 
 
             <div class="card">
@@ -899,17 +978,13 @@
                         <div class="camera-container">
 
 
-                            <video
-                                id="video"
-                                autoplay
-                                playsinline>
+                            <video id="video" autoplay playsinline>
                             </video>
 
 
                             <div class="camera-status">
 
-                                <span
-                                    class="camera-dot">
+                                <span class="camera-dot">
                                 </span>
 
                                 Cámara activa
@@ -920,9 +995,7 @@
                         </div>
 
 
-                        <canvas
-                            id="canvas"
-                            style="display:none;">
+                        <canvas id="canvas" style="display:none;">
                         </canvas>
 
 
@@ -931,28 +1004,21 @@
                         <div class="buttons">
 
 
-                            <button
-                                id="btnAnalizarEmocion"
-                                class="btn btn-analizar"
-                                onclick="analizar()">
+                            <button id="btnAnalizarEmocion" class="btn btn-analizar" onclick="analizar()">
 
                                 🔍 Analizar
 
                             </button>
 
 
-                            <button
-                                class="btn btn-auto"
-                                onclick="activarAutomatico()">
+                            <button class="btn btn-auto" onclick="activarAutomatico()">
 
                                 ▶ Automático
 
                             </button>
 
 
-                            <button
-                                class="btn btn-detener"
-                                onclick="detenerAutomatico()">
+                            <button class="btn btn-detener" onclick="detenerAutomatico()">
 
                                 ⏹ Detener
 
@@ -977,9 +1043,7 @@
                         </div>
 
 
-                        <div
-                            id="icono"
-                            class="emotion-icon">
+                        <div id="icono" class="emotion-icon">
 
                             😐
 
@@ -993,9 +1057,7 @@
                         </div>
 
 
-                        <div
-                            id="confianza"
-                            class="confidence">
+                        <div id="confianza" class="confidence">
 
                             Confianza: --
 
@@ -1040,37 +1102,25 @@
 
         </section>
 
-
         <!-- =================================================
-             GRAFICA GENERAL
-        ================================================== -->
+     GRAFICA GENERAL
+================================================== -->
 
-        <section
-            id="grafica"
-            class="section">
-
+        <section id="grafica" class="section">
 
             <div class="card">
 
                 <h2 class="card-title">
-
                     📊 Gráfica de emociones
-
                 </h2>
 
-
                 <p class="card-description">
-
                     Visualización de las emociones detectadas.
-
                 </p>
-
 
                 <div class="chart-container">
 
-                    <canvas
-                        id="graficaEmociones">
-                    </canvas>
+                    <canvas id="graficaEmociones"></canvas>
 
                 </div>
 
@@ -1078,55 +1128,127 @@
 
         </section>
 
-
         <!-- =================================================
-             GRAFICA SEMANAL
-        ================================================== -->
+     ESTADISTICAS SEMANALES
+================================================== -->
 
-        <section
-            id="semana"
-            class="section">
-
+        <section id="semana" class="section">
 
             <div class="card">
 
                 <h2 class="card-title">
-
-                    📅 Emoción por semana
-
+                    📅 Estadísticas semanales
                 </h2>
 
-
                 <p class="card-description">
-
-                    Consulta la evolución de tus emociones
-                    durante la semana.
-
+                    Consulta la evolución de tus emociones durante la semana.
                 </p>
 
+                <div class="stats-summary">
+
+                    <div class="stats-box">
+                        <p>Periodo</p>
+                        <h3 id="semanaPeriodo">--</h3>
+                    </div>
+
+                    <div class="stats-box">
+                        <p>Total de detecciones</p>
+                        <h3 id="semanaTotal">0</h3>
+                    </div>
+
+                    <div class="stats-box">
+                        <p>Emoción predominante</p>
+                        <h3 id="semanaPrincipal">--</h3>
+                    </div>
+
+                </div>
 
                 <div class="chart-container">
 
-                    <canvas
-                        id="graficaSemana">
-                    </canvas>
+                    <canvas id="graficaSemana"></canvas>
 
                 </div>
+
+                <p id="semanaActualizado" class="stats-updated"></p>
+
+                <p id="semanaEstado" class="stats-updated"></p>
+
+                <button type="button" class="btn btn-analizar" onclick="cargarEstadisticasPeriodo('semana')"
+                    style="margin-top:15px;">
+
+                    🔄 Actualizar estadísticas
+
+                </button>
 
             </div>
 
         </section>
 
+        <!-- =================================================
+     ESTADISTICAS MENSUALES
+================================================== -->
 
+        <section id="mes" class="section">
+
+            <div class="card">
+
+                <h2 class="card-title">
+                    🗓️ Estadísticas mensuales
+                </h2>
+
+                <p class="card-description">
+                    Consulta la distribución y evolución de tus emociones durante el mes.
+                </p>
+
+                <div class="stats-summary">
+
+                    <div class="stats-box">
+                        <p>Periodo</p>
+                        <h3 id="mesPeriodo">--</h3>
+                    </div>
+
+                    <div class="stats-box">
+                        <p>Total de detecciones</p>
+                        <h3 id="mesTotal">0</h3>
+                    </div>
+
+                    <div class="stats-box">
+                        <p>Emoción predominante</p>
+                        <h3 id="mesPrincipal">--</h3>
+                    </div>
+
+                </div>
+
+                <div class="chart-container">
+
+                    <canvas id="graficaMes"></canvas>
+
+                </div>
+
+                <p id="mesActualizado" class="stats-updated"></p>
+
+                <p id="mesEstado" class="stats-updated"></p>
+
+                <button type="button" class="btn btn-analizar" onclick="cargarEstadisticasPeriodo('mes')"
+                    style="margin-top:15px;">
+
+                    🔄 Actualizar estadísticas
+
+                </button>
+
+            </div>
+
+        </section>
     </main>
-
-
-    <!-- =====================================================
-         JAVASCRIPT
-    ====================================================== -->
-
+    
+    <script type="application/json" id="datosConteo">
+    {{ conteo | tojson }}
+</script>
+    <!-- Datos iniciales de las estadísticas -->
     <script>
-
+        const conteoInicial = JSON.parse(
+    document.getElementById("datosConteo").textContent
+);
         /* =================================================
            VARIABLES
         ================================================= */
@@ -1171,32 +1293,32 @@
 
                 stream =
                     await navigator
-                    .mediaDevices
-                    .getUserMedia({
+                        .mediaDevices
+                        .getUserMedia({
 
-                        video: {
+                            video: {
 
-                            width: {
-                                ideal: 640
+                                width: {
+                                    ideal: 640
+                                },
+
+                                height: {
+                                    ideal: 480
+                                },
+
+                                facingMode: "user"
+
                             },
 
-                            height: {
-                                ideal: 480
-                            },
+                            audio: false
 
-                            facingMode: "user"
-
-                        },
-
-                        audio: false
-
-                    });
+                        });
 
 
                 video.srcObject = stream;
 
 
-                video.onloadedmetadata = function() {
+                video.onloadedmetadata = function () {
 
                     video.play();
 
@@ -1210,7 +1332,7 @@
 
             }
 
-            catch(error) {
+            catch (error) {
 
                 console.error(
                     "❌ Error cámara:",
@@ -1234,51 +1356,103 @@
         /* =================================================
            CAMBIAR SECCION
         ================================================= */
+        function mostrar(seccion, boton) {
 
-        function mostrar(
-            seccion,
-            boton
-        ) {
+            document.querySelectorAll(".section").forEach(s => {
+                s.classList.remove("active");
+            });
 
-            document
-                .querySelectorAll(".section")
-                .forEach(
-                    s =>
-                        s.classList.remove("active")
-                );
+            const elemento = document.getElementById(seccion);
 
-
-            const elemento =
-                document.getElementById(seccion);
-
-
-            if(elemento) {
-
+            if (elemento) {
                 elemento.classList.add("active");
-
             }
 
+            document.querySelectorAll(".sidebar button").forEach(b => {
+                b.classList.remove("active-menu");
+            });
 
-            document
-                .querySelectorAll(".sidebar button")
-                .forEach(
-                    b =>
-                        b.classList.remove(
-                            "active-menu"
-                        )
-                );
-
-
-            if(boton) {
-
-                boton.classList.add(
-                    "active-menu"
-                );
-
+            if (boton) {
+                boton.classList.add("active-menu");
             }
+
+            // Ajustar la gráfica general cuando se muestra
+            if (seccion === "grafica" && graficaEmociones) {
+                setTimeout(() => {
+                    graficaEmociones.resize();
+                }, 100);
+            }
+        }
+        /* =================================================
+           MENU DESPLEGABLE DE ESTADISTICAS
+        ================================================= */
+
+        function toggleEstadisticas() {
+
+            const submenu = document.getElementById(
+                "submenuEstadisticas"
+            );
+
+            const boton = document.getElementById(
+                "btnMenuEstadisticas"
+            );
+
+            const abierto = submenu.classList.toggle("abierto");
+
+            boton.classList.toggle("abierto", abierto);
+
+            boton.setAttribute(
+                "aria-expanded",
+                abierto ? "true" : "false"
+            );
 
         }
 
+
+        /* =================================================
+           MOSTRAR ESTADISTICAS SEMANALES O MENSUALES
+        ================================================= */
+        function mostrarEstadistica(tipo, boton) {
+
+            if (tipo !== "semana" && tipo !== "mes") {
+                return;
+            }
+
+            document.querySelectorAll(".section").forEach(seccion => {
+                seccion.classList.remove("active");
+            });
+
+            const seccion = document.getElementById(tipo);
+
+            if (!seccion) {
+                return;
+            }
+
+            seccion.classList.add("active");
+
+            document.querySelectorAll(".sidebar button").forEach(b => {
+                b.classList.remove("active-menu");
+            });
+
+            if (boton) {
+                boton.classList.add("active-menu");
+            }
+
+            cargarEstadisticasPeriodo(tipo);
+
+            // Permitir que Chart.js calcule el tamaño del canvas visible
+            setTimeout(() => {
+
+                if (tipo === "semana" && graficaSemana) {
+                    graficaSemana.resize();
+                }
+
+                if (tipo === "mes" && graficaMes) {
+                    graficaMes.resize();
+                }
+
+            }, 150);
+        }
 
         /* =================================================
            ANALIZAR EMOCION
@@ -1287,7 +1461,7 @@
         async function analizar() {
 
 
-            if(analizando) {
+            if (analizando) {
 
                 console.log(
                     "Ya hay un análisis en proceso."
@@ -1298,7 +1472,7 @@
             }
 
 
-            if(
+            if (
                 !video ||
                 !video.videoWidth ||
                 !video.videoHeight
@@ -1323,7 +1497,7 @@
                 );
 
 
-            if(boton) {
+            if (boton) {
 
                 boton.disabled = true;
 
@@ -1437,7 +1611,7 @@
 
                 }
 
-                catch(error) {
+                catch (error) {
 
                     throw new Error(
                         "El servidor no devolvió una respuesta JSON válida."
@@ -1456,7 +1630,7 @@
                    ERROR DE AUTENTICACION
                 ========================================= */
 
-                if(
+                if (
                     respuesta.status === 401
                 ) {
 
@@ -1474,7 +1648,7 @@
                    ERROR DEL SERVIDOR
                 ========================================= */
 
-                if(
+                if (
                     !respuesta.ok ||
                     datos.success === false
                 ) {
@@ -1507,7 +1681,7 @@
             }
 
 
-            catch(error) {
+            catch (error) {
 
                 console.error(
                     "❌ Error análisis:",
@@ -1529,7 +1703,7 @@
                 analizando = false;
 
 
-                if(boton) {
+                if (boton) {
 
                     boton.disabled = false;
 
@@ -1584,7 +1758,7 @@
                NORMALIZAR EMOCIONES
             ============================================= */
 
-            if(
+            if (
                 emocion === "Alegria"
             ) {
 
@@ -1593,7 +1767,7 @@
             }
 
 
-            else if(
+            else if (
                 emocion === "Alegría"
             ) {
 
@@ -1602,7 +1776,7 @@
             }
 
 
-            else if(
+            else if (
                 emocion === "Furia"
             ) {
 
@@ -1618,7 +1792,7 @@
             let icono = "😐";
 
 
-            if(
+            if (
                 emocion === "Felicidad"
             ) {
 
@@ -1627,7 +1801,7 @@
             }
 
 
-            else if(
+            else if (
                 emocion === "Tristeza"
             ) {
 
@@ -1636,7 +1810,7 @@
             }
 
 
-            else if(
+            else if (
                 emocion === "Enojo"
             ) {
 
@@ -1645,7 +1819,7 @@
             }
 
 
-            else if(
+            else if (
                 emocion === "Neutral"
             ) {
 
@@ -1654,7 +1828,7 @@
             }
 
 
-            else if(
+            else if (
                 emocion === "Sorpresa"
             ) {
 
@@ -1679,7 +1853,7 @@
                CONFIANZA
             ============================================= */
 
-            if(
+            if (
                 confianza !== null &&
                 confianza !== undefined
             ) {
@@ -1688,12 +1862,12 @@
                     parseFloat(confianza);
 
 
-                if(
+                if (
                     !isNaN(numero)
                 ) {
 
 
-                    if(numero <= 1) {
+                    if (numero <= 1) {
 
                         numero =
                             numero * 100;
@@ -1771,7 +1945,7 @@
         function activarAutomatico() {
 
 
-            if(
+            if (
                 intervaloAutomatico !== null
             ) {
 
@@ -1797,7 +1971,7 @@
             intervaloAutomatico =
                 setInterval(
 
-                    function() {
+                    function () {
 
                         analizar();
 
@@ -1817,7 +1991,7 @@
         function detenerAutomatico() {
 
 
-            if(
+            if (
                 intervaloAutomatico !== null
             ) {
 
@@ -1862,12 +2036,11 @@
                 "/logout";
 
         }
-
-
+        
         /* =================================================
            GRAFICA GENERAL
         ================================================= */
-
+        
         let graficaEmociones = null;
 
 
@@ -1880,7 +2053,7 @@
                 );
 
 
-            if(!elemento) {
+            if (!elemento) {
 
                 return;
 
@@ -1917,10 +2090,10 @@
                                     "Emociones detectadas",
 
                                 data: [
-                                    0,
-                                    0,
-                                    0,
-                                    0
+                                    Number(conteoInicial.Felicidad || 0),
+                                    Number(conteoInicial.Tristeza || 0),
+                                    Number(conteoInicial.Enojo || 0),
+                                    Number(conteoInicial.Neutral || 0)
                                 ],
 
                                 backgroundColor: [
@@ -1978,110 +2151,150 @@
 
         }
 
-
         /* =================================================
-           GRAFICA SEMANAL
-        ================================================= */
+GRAFICAS SEMANALES Y MENSUALES
+================================================= */
 
         let graficaSemana = null;
+        let graficaMes = null;
 
+
+        /* =================================================
+           CONFIGURACION DE DATASETS
+        ================================================= */
+
+        function obtenerDatasetsEmociones() {
+
+            return [
+
+                {
+                    label: "Enojo",
+                    data: [],
+                    borderColor: "#ef4444",
+                    backgroundColor: "rgba(239,68,68,0.65)",
+                    borderWidth: 2,
+                    tension: 0.35
+                },
+
+                {
+                    label: "Felicidad",
+                    data: [],
+                    borderColor: "#22c55e",
+                    backgroundColor: "rgba(34,197,94,0.65)",
+                    borderWidth: 2,
+                    tension: 0.35
+                },
+
+                {
+                    label: "Neutral",
+                    data: [],
+                    borderColor: "#94a3b8",
+                    backgroundColor: "rgba(148,163,184,0.65)",
+                    borderWidth: 2,
+                    tension: 0.35
+                },
+
+                {
+                    label: "Tristeza",
+                    data: [],
+                    borderColor: "#3b82f6",
+                    backgroundColor: "rgba(59,130,246,0.65)",
+                    borderWidth: 2,
+                    tension: 0.35
+                }
+
+            ];
+
+        }
+
+
+        /* =================================================
+           CREAR GRAFICA SEMANAL
+        ================================================= */
 
         function crearGraficaSemana() {
 
+            const elemento = document.getElementById("graficaSemana");
 
-            const elemento =
-                document.getElementById(
-                    "graficaSemana"
-                );
-
-
-            if(!elemento) {
-
+            if (!elemento) {
                 return;
-
             }
 
+            if (graficaSemana) {
+                return;
+            }
 
-            const contextoGrafica =
-                elemento.getContext("2d");
+            graficaSemana = new Chart(
 
+                elemento.getContext("2d"),
 
-            graficaSemana =
-                new Chart(
+                {
 
-                    contextoGrafica,
+                    type: "line",
 
-                    {
+                    data: {
 
-                        type: "line",
+                        labels: [],
 
-                        data: {
+                        datasets: obtenerDatasetsEmociones()
 
-                            labels: [
+                    },
 
-                                "Lunes",
-                                "Martes",
-                                "Miércoles",
-                                "Jueves",
-                                "Viernes",
-                                "Sábado",
-                                "Domingo"
+                    options: {
 
-                            ],
+                        responsive: true,
 
-                            datasets: [{
+                        maintainAspectRatio: false,
 
-                                label:
-                                    "Nivel emocional",
+                        interaction: {
 
-                                data: [
-                                    0,
-                                    0,
-                                    0,
-                                    0,
-                                    0,
-                                    0,
-                                    0
-                                ],
+                            intersect: false,
 
-                                borderWidth: 3,
-
-                                tension: 0.4,
-
-                                fill: false,
-
-                                borderColor:
-                                    "#22c55e",
-
-                                pointRadius: 5,
-
-                                pointHoverRadius: 8
-
-                            }]
+                            mode: "index"
 
                         },
 
-                        options: {
+                        plugins: {
 
-                            responsive: true,
+                            legend: {
 
-                            maintainAspectRatio: false,
+                                display: true,
 
-                            plugins: {
+                                position: "bottom"
 
-                                legend: {
+                            }
 
-                                    display: true
+                        },
+
+                        scales: {
+
+                            y: {
+
+                                beginAtZero: true,
+
+                                ticks: {
+
+                                    precision: 0
+
+                                },
+
+                                title: {
+
+                                    display: true,
+
+                                    text: "Cantidad de detecciones"
 
                                 }
 
                             },
 
-                            scales: {
+                            x: {
 
-                                y: {
+                                title: {
 
-                                    beginAtZero: true
+                                    display: true,
+
+                                    text: "Días de la semana"
 
                                 }
 
@@ -2091,29 +2304,336 @@
 
                     }
 
-                );
+                }
+
+            );
 
         }
 
 
         /* =================================================
-           INICIAR GRAFICAS
+           CREAR GRAFICA MENSUAL
         ================================================= */
 
-        document.addEventListener(
-            "DOMContentLoaded",
-            function() {
+        function crearGraficaMes() {
 
-                crearGraficaEmociones();
+            const elemento = document.getElementById("graficaMes");
+
+            if (!elemento) {
+                return;
+            }
+
+            if (graficaMes) {
+                return;
+            }
+
+            graficaMes = new Chart(
+
+                elemento.getContext("2d"),
+
+                {
+
+                    type: "line",
+
+                    data: {
+
+                        labels: [],
+
+                        datasets: obtenerDatasetsEmociones()
+
+                    },
+
+                    options: {
+
+                        responsive: true,
+
+                        maintainAspectRatio: false,
+
+                        interaction: {
+
+                            intersect: false,
+
+                            mode: "index"
+
+                        },
+
+                        plugins: {
+
+                            legend: {
+
+                                display: true,
+
+                                position: "bottom"
+
+                            }
+
+                        },
+
+                        scales: {
+
+                            y: {
+
+                                beginAtZero: true,
+
+                                ticks: {
+
+                                    precision: 0
+
+                                },
+
+                                title: {
+
+                                    display: true,
+
+                                    text: "Cantidad de detecciones"
+
+                                }
+
+                            },
+
+                            x: {
+
+                                title: {
+
+                                    display: true,
+
+                                    text: "Días del mes"
+
+                                }
+
+                            }
+
+                        }
+
+                    }
+
+                }
+
+            );
+
+        }
+
+        /* =================================================
+ACTUALIZAR DATOS DE LAS GRAFICAS
+================================================= */
+
+        function actualizarDatosGrafica(tipo, estadistica) {
+
+            let grafica;
+
+            if (tipo === "semana") {
 
                 crearGraficaSemana();
+                grafica = graficaSemana;
+
+            } else if (tipo === "mes") {
+
+                crearGraficaMes();
+                grafica = graficaMes;
+
+            } else {
+                return;
+            }
+
+            if (!grafica) {
+                return;
+            }
+
+            const etiquetas = Array.isArray(estadistica.etiquetas)
+                ? estadistica.etiquetas
+                : [];
+
+            const emociones = estadistica.emociones || {};
+
+            grafica.data.labels = etiquetas;
+
+            grafica.data.datasets.forEach(dataset => {
+
+                const valores = emociones[dataset.label];
+
+                dataset.data = etiquetas.map((_, indice) => {
+
+                    const valor = Array.isArray(valores)
+                        ? Number(valores[indice])
+                        : 0;
+
+                    return Number.isFinite(valor) ? valor : 0;
+
+                });
+
+            });
+
+            grafica.update();
+
+        }
+
+
+        /* =================================================
+           ACTUALIZAR TARJETAS DE RESUMEN
+        ================================================= */
+
+        function actualizarResumenEstadisticas(tipo, estadistica, datos) {
+
+            const prefijo = tipo === "semana" ? "semana" : "mes";
+
+            document.getElementById(
+                prefijo + "Periodo"
+            ).innerText = estadistica.periodo || "--";
+
+
+            document.getElementById(
+                prefijo + "Total"
+            ).innerText = estadistica.total ?? 0;
+
+
+            document.getElementById(
+                prefijo + "Principal"
+            ).innerText = estadistica.principal || "Sin registros";
+
+
+            document.getElementById(
+                prefijo + "Actualizado"
+            ).innerText =
+                "Última actualización: " +
+                (datos.fecha_actualizacion || "--") +
+                " | Zona horaria: " +
+                (datos.zona_horaria || "America/Bogota");
+
+        }
+
+
+        /* =================================================
+           CONSULTAR ESTADISTICAS EN FLASK
+        ================================================= */
+
+        async function cargarEstadisticasPeriodo(tipo) {
+
+            if (tipo !== "semana" && tipo !== "mes") {
+                return;
+            }
+
+            const prefijo = tipo === "semana" ? "semana" : "mes";
+
+            const estado = document.getElementById(
+                prefijo + "Estado"
+            );
+
+            estado.classList.remove("error");
+
+            estado.innerText = "Consultando estadísticas...";
+
+            try {
+
+                const respuesta = await fetch(
+                    "/dashboard/estadisticas-periodo",
+                    {
+
+                        method: "GET",
+
+                        credentials: "same-origin",
+
+                        cache: "no-store",
+
+                        headers: {
+
+                            "Accept": "application/json"
+
+                        }
+
+                    }
+                );
+
+
+                if (respuesta.status === 401) {
+
+                    throw new Error(
+                        "Tu sesión ha expirado. Inicia sesión nuevamente."
+                    );
+
+                }
+
+
+                if (!respuesta.ok) {
+
+                    throw new Error(
+                        "Error HTTP " + respuesta.status +
+                        " al consultar las estadísticas."
+                    );
+
+                }
+
+
+                const datos = await respuesta.json();
+
+
+                if (!datos.success) {
+
+                    throw new Error(
+                        datos.error || "No se pudieron obtener las estadísticas."
+                    );
+
+                }
+
+
+                const estadistica = datos[tipo];
+
+
+                if (!estadistica) {
+
+                    throw new Error(
+                        "El servidor no devolvió los datos del periodo solicitado."
+                    );
+
+                }
+
+
+                actualizarResumenEstadisticas(
+                    tipo,
+                    estadistica,
+                    datos
+                );
+
+
+                actualizarDatosGrafica(
+                    tipo,
+                    estadistica
+                );
+
+
+                if (Number(estadistica.total || 0) === 0) {
+
+                    estado.innerText =
+                        "No hay detecciones registradas durante este periodo.";
+
+                } else {
+
+                    estado.innerText =
+                        "Estadísticas actualizadas correctamente.";
+
+                }
 
             }
-        );
+
+            catch (error) {
+
+                console.error(
+                    "Error al consultar estadísticas:",
+                    error
+                );
+
+                estado.innerText = error.message;
+
+                estado.classList.add("error");
+
+            }
+
+        }
+             // Inicializar gráfica general al cargar el dashboard
+        crearGraficaEmociones();
+
 
     </script>
-
+       
 </body>
 
 </html>
-```
