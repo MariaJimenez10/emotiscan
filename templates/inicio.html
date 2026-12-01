@@ -734,9 +734,6 @@
 
                 {% if session.get("usuario_id") or session.get("user") %}
 
-                <a href="/historial-tiempo" class="btn-secundario">
-                    📊 Mi historial
-                </a>
 
                 {% endif %}
 
@@ -848,22 +845,6 @@
     <!-- HISTORIAL -->
 
     {% if session.get("usuario_id") or session.get("user") %}
-
-    <section class="historial">
-
-        <div>
-
-            <h3>📈 Tu historial emocional</h3>
-
-            <p>Consulta tus registros, duración y estadísticas de análisis.</p>
-
-        </div>
-
-        <a href="/historial-tiempo">
-            Ver mi historial →
-        </a>
-
-    </section>
 
     {% endif %}
 

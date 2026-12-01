@@ -1,0 +1,203 @@
+digraph Modelo_EmotiScan {
+	fontsize=20 label="MODELO DE BASE DE DATOS - EMOTISCAN" labelloc=t nodesep=0.8 rankdir=LR ranksep=1.2
+	node [fontname=Arial shape=plain]
+	usuarios [label="
+    <
+    <TABLE BORDER=\"1\" CELLBORDER=\"1\"
+           CELLSPACING=\"0\" CELLPADDING=\"7\"
+           COLOR=\"#64748b\">
+      <TR>
+        <TD COLSPAN=\"3\" BGCOLOR=\"#2563eb\">
+          <FONT COLOR=\"white\">
+            <B>USUARIOS</B>
+          </FONT>
+        </TD>
+      </TR>
+      <TR BGCOLOR=\"#dbeafe\">
+        <TD><B>Clave</B></TD>
+        <TD><B>Campo</B></TD>
+        <TD><B>Tipo</B></TD>
+      </TR>
+      
+        <TR>
+          <TD ALIGN=\"LEFT\">PK</TD>
+          <TD ALIGN=\"LEFT\">id</TD>
+          <TD ALIGN=\"LEFT\">INTEGER</TD>
+        </TR>
+        
+        <TR>
+          <TD ALIGN=\"LEFT\"></TD>
+          <TD ALIGN=\"LEFT\">nombre</TD>
+          <TD ALIGN=\"LEFT\">TEXT</TD>
+        </TR>
+        
+        <TR>
+          <TD ALIGN=\"LEFT\"></TD>
+          <TD ALIGN=\"LEFT\">email</TD>
+          <TD ALIGN=\"LEFT\">TEXT</TD>
+        </TR>
+        
+        <TR>
+          <TD ALIGN=\"LEFT\"></TD>
+          <TD ALIGN=\"LEFT\">password</TD>
+          <TD ALIGN=\"LEFT\">TEXT</TD>
+        </TR>
+        
+        <TR>
+          <TD ALIGN=\"LEFT\"></TD>
+          <TD ALIGN=\"LEFT\">fecha_creacion</TD>
+          <TD ALIGN=\"LEFT\">TIMESTAMP</TD>
+        </TR>
+        
+        <TR>
+          <TD ALIGN=\"LEFT\"></TD>
+          <TD ALIGN=\"LEFT\">usuario</TD>
+          <TD ALIGN=\"LEFT\">TEXT</TD>
+        </TR>
+        
+    </TABLE>
+    >
+    "]
+	emociones [label="
+    <
+    <TABLE BORDER=\"1\" CELLBORDER=\"1\"
+           CELLSPACING=\"0\" CELLPADDING=\"7\"
+           COLOR=\"#64748b\">
+      <TR>
+        <TD COLSPAN=\"3\" BGCOLOR=\"#2563eb\">
+          <FONT COLOR=\"white\">
+            <B>EMOCIONES</B>
+          </FONT>
+        </TD>
+      </TR>
+      <TR BGCOLOR=\"#dbeafe\">
+        <TD><B>Clave</B></TD>
+        <TD><B>Campo</B></TD>
+        <TD><B>Tipo</B></TD>
+      </TR>
+      
+        <TR>
+          <TD ALIGN=\"LEFT\">PK</TD>
+          <TD ALIGN=\"LEFT\">id</TD>
+          <TD ALIGN=\"LEFT\">INTEGER</TD>
+        </TR>
+        
+        <TR>
+          <TD ALIGN=\"LEFT\"></TD>
+          <TD ALIGN=\"LEFT\">usuario_id</TD>
+          <TD ALIGN=\"LEFT\">INTEGER</TD>
+        </TR>
+        
+        <TR>
+          <TD ALIGN=\"LEFT\"></TD>
+          <TD ALIGN=\"LEFT\">emocion</TD>
+          <TD ALIGN=\"LEFT\">TEXT</TD>
+        </TR>
+        
+        <TR>
+          <TD ALIGN=\"LEFT\"></TD>
+          <TD ALIGN=\"LEFT\">confianza</TD>
+          <TD ALIGN=\"LEFT\">REAL</TD>
+        </TR>
+        
+        <TR>
+          <TD ALIGN=\"LEFT\"></TD>
+          <TD ALIGN=\"LEFT\">todas_emociones</TD>
+          <TD ALIGN=\"LEFT\">TEXT</TD>
+        </TR>
+        
+        <TR>
+          <TD ALIGN=\"LEFT\"></TD>
+          <TD ALIGN=\"LEFT\">fecha</TD>
+          <TD ALIGN=\"LEFT\">TIMESTAMP</TD>
+        </TR>
+        
+        <TR>
+          <TD ALIGN=\"LEFT\"></TD>
+          <TD ALIGN=\"LEFT\">usuario</TD>
+          <TD ALIGN=\"LEFT\">TEXT</TD>
+        </TR>
+        
+        <TR>
+          <TD ALIGN=\"LEFT\"></TD>
+          <TD ALIGN=\"LEFT\">mensaje</TD>
+          <TD ALIGN=\"LEFT\">TEXT</TD>
+        </TR>
+        
+        <TR>
+          <TD ALIGN=\"LEFT\"></TD>
+          <TD ALIGN=\"LEFT\">fecha_registro</TD>
+          <TD ALIGN=\"LEFT\">TIMESTAMP</TD>
+        </TR>
+        
+        <TR>
+          <TD ALIGN=\"LEFT\"></TD>
+          <TD ALIGN=\"LEFT\">sesion_id</TD>
+          <TD ALIGN=\"LEFT\">INTEGER</TD>
+        </TR>
+        
+    </TABLE>
+    >
+    "]
+	sesiones [label="
+    <
+    <TABLE BORDER=\"1\" CELLBORDER=\"1\"
+           CELLSPACING=\"0\" CELLPADDING=\"7\"
+           COLOR=\"#64748b\">
+      <TR>
+        <TD COLSPAN=\"3\" BGCOLOR=\"#2563eb\">
+          <FONT COLOR=\"white\">
+            <B>SESIONES</B>
+          </FONT>
+        </TD>
+      </TR>
+      <TR BGCOLOR=\"#dbeafe\">
+        <TD><B>Clave</B></TD>
+        <TD><B>Campo</B></TD>
+        <TD><B>Tipo</B></TD>
+      </TR>
+      
+        <TR>
+          <TD ALIGN=\"LEFT\">PK</TD>
+          <TD ALIGN=\"LEFT\">id</TD>
+          <TD ALIGN=\"LEFT\">INTEGER</TD>
+        </TR>
+        
+        <TR>
+          <TD ALIGN=\"LEFT\"></TD>
+          <TD ALIGN=\"LEFT\">usuario_id</TD>
+          <TD ALIGN=\"LEFT\">INTEGER</TD>
+        </TR>
+        
+        <TR>
+          <TD ALIGN=\"LEFT\"></TD>
+          <TD ALIGN=\"LEFT\">usuario</TD>
+          <TD ALIGN=\"LEFT\">TEXT</TD>
+        </TR>
+        
+        <TR>
+          <TD ALIGN=\"LEFT\"></TD>
+          <TD ALIGN=\"LEFT\">fecha_inicio</TD>
+          <TD ALIGN=\"LEFT\">TIMESTAMP</TD>
+        </TR>
+        
+        <TR>
+          <TD ALIGN=\"LEFT\"></TD>
+          <TD ALIGN=\"LEFT\">fecha_fin</TD>
+          <TD ALIGN=\"LEFT\">TIMESTAMP</TD>
+        </TR>
+        
+        <TR>
+          <TD ALIGN=\"LEFT\"></TD>
+          <TD ALIGN=\"LEFT\">estado</TD>
+          <TD ALIGN=\"LEFT\">TEXT</TD>
+        </TR>
+        
+    </TABLE>
+    >
+    "]
+	usuarios -> emociones [label="1:N
+id -> usuario_id" color="#16a34a" fontsize=9]
+	usuarios -> sesiones [label="1:N
+id -> usuario_id" color="#16a34a" fontsize=9]
+}
