@@ -3606,6 +3606,55 @@ def exportar_historial_tiempo_excel():
     finally:
         conn.close()
 
+
+@app.route("/crear-usuario-demo", methods=["POST"])
+def crear_usuario_demo():
+    import os
+
+    clave = os.environ.get("EMOTISCAN_SETUP_KEY")
+    datos = request.get_json(silent=True) or {}
+
+    if not clave or datos.get("key") != clave:
+        return jsonify({"success": False, "error": "No autorizado"}), 401
+
+    conn = None
+
+    try:
+        conn = get_db_connection()
+
+        cursor = conn.execute("""
+            INSERT OR IGNORE INTO usuarios
+            (nombre, email, password, usuario)
+            VALUES (?, ?, ?, ?)
+        """, (
+            "Usuario de demostracion",
+            None,
+            generate_password_hash("EmotiScan2026!"),
+            "demostracion"
+        ))
+
+        conn.commit()
+
+        return jsonify({
+            "success": True,
+            "mensaje": (
+                "Usuario creado"
+                if cursor.rowcount == 1
+                else "El usuario ya existia"
+            )
+        })
+
+    except Exception:
+        if conn:
+            conn.rollback()
+
+        logger.exception("Error creando usuario demo")
+        return jsonify({"success": False, "error": "Error al crear usuario"}), 500
+
+    finally:
+        if conn:
+            conn.close()
+
 if __name__ == "__main__":
 
     # ======================================================
